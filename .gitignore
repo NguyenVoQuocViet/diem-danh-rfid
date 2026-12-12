@@ -1,0 +1,37 @@
+# ---- .NET / Visual Studio ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+project.lock.json
+
+# ASP.NET
+appsettings.Development.json
+*.Development.json
+secrets.json
+
+# ---- Rider / VS Code ----
+.idea/
+.vscode/
+
+# ---- Build / logs ----
+*.log
+*.binlog
+
+# ---- Arduino / ESP32 build output ----
+firmware/**/build/
+*.bin
+*.elf
+*.hex
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- docs ----
+docs/
