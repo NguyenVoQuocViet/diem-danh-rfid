@@ -29,7 +29,7 @@
 #include <ArduinoJson.h>
 
 // ===================== CẤU HÌNH (SỬA LẠI) =====================
-const char* WIFI_SSID  = "Wokwi-GUEST";      // WiFi của bạn (Wokwi dùng Wokwi-GUEST)
+const char* WIFI_SSID  = "NhaTruyenThong";      // WiFi của bạn (Wokwi dùng Wokwi-GUEST)
 const char* WIFI_PASS  = "";                  // mật khẩu WiFi
 const char* BACKEND_URL = "https://your-backend.example.com/api/attendance"; // URL công khai
 const char* DEVICE_ID   = "ESP_P304";         // mã thiết bị = phòng
