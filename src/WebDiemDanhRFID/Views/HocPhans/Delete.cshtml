@@ -1,0 +1,16 @@
+@model WebDiemDanhRFID.Models.HocPhan
+@{
+    ViewData["Title"] = "Xóa học phần";
+    var soLop = Model.LopHocPhans.Count;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Học phần</a></div><h1 class="h3">Xóa học phần?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaHP" />
+    <dl class="kv">
+        <dt>@Html.DisplayNameFor(m => m.MaHP)</dt><dd class="mono">@Model.MaHP</dd>
+        <dt>@Html.DisplayNameFor(m => m.TenHP)</dt><dd>@Model.TenHP</dd>
+        <dt>@Html.DisplayNameFor(m => m.SoTinChi)</dt><dd class="mono">@(Model.SoTinChi?.ToString() ?? "—")</dd>
+    </dl>
+    @if (soLop > 0) { <div class="notice notice-err m-3">Không thể xóa: học phần còn @soLop lớp học phần.</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(soLop > 0)">Xóa</button></div>
+</form>

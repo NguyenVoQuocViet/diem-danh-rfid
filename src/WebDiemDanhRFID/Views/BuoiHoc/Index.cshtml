@@ -1,0 +1,165 @@
+﻿@model WebDiemDanhRFID.Dtos.TrangBuoiHocDto
+@using WebDiemDanhRFID.Models
+@using WebDiemDanhRFID.Services
+@{
+    ViewData["Title"] = "Lịch dạy";
+    var laHomNay = Model.Ngay == Model.HomNay;
+    var quayLai = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-0">
+            @GioVietNam.TenThu(GioVietNam.LayThu(Model.Ngay)), @Model.Ngay.ToString("dd/MM/yyyy")
+            @if (laHomNay) { <span class="tag tag-live align-middle ms-1">Hôm nay</span> }
+        </h1>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-ngay="@Model.Ngay.AddDays(-1).ToString("yyyy-MM-dd")" title="Ngày trước">←</a>
+        <input type="date" name="ngay" value="@Model.Ngay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" style="width: 150px" onchange="this.form.submit()" aria-label="Chọn ngày" />
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-ngay="@Model.Ngay.AddDays(1).ToString("yyyy-MM-dd")" title="Ngày sau">→</a>
+        @if (!laHomNay)
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index">Hôm nay</a>
+        }
+    </form>
+</div>
+
+<div class="panel mb-4">
+    @if (Model.LichTrongNgay.Count == 0)
+    {
+        <div class="empty">Không có lịch dạy nào trong ngày này.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tiết</th>
+                        <th>Lớp học phần</th>
+                        <th>Phòng</th>
+                        <th class="text-end">Sĩ số</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="min-width: 330px">Điểm danh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.LichTrongNgay)
+                    {
+                        <tr>
+                            <td>
+                                <div class="mono">@l.TietBatDau–@l.TietKetThuc</div>
+                                <div class="mono small text-secondary">@l.GioBatDau.ToString("HH:mm")–@l.GioKetThuc.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@l.TenHP</div>
+                                <div class="mono small text-secondary">
+                                    @l.MaLHP@(l.Nhom != null ? " · Nhóm " + l.Nhom : "")
+                                    @if (User.IsInRole("QuanLy") && l.GiangVien != null) { <span> · @l.GiangVien</span> }
+                                </div>
+                                @if (l.HocBu) { <span class="tag tag-mute mt-1">Học bù</span> }
+                            </td>
+                            <td class="mono">@(l.Phong ?? "—")</td>
+                            <td class="mono text-end">@l.SiSo</td>
+                            <td>
+                                @switch (l.TrangThai)
+                                {
+                                    case TrangThaiBuoiHoc.DangMo:
+                                        <span class="tag tag-live">Đang mở</span>
+                                        <div class="mono small text-secondary mt-1">từ @l.NgayMo?.ToString("HH:mm") · muộn sau @l.MocDiMuonPhut′ · @l.DaCham/@l.SiSo chạm</div>
+                                        break;
+                                    case TrangThaiBuoiHoc.DaDong:
+                                        <span class="tag tag-mute">Đã đóng</span>
+                                        <div class="mono small text-secondary mt-1">@l.DaCham có mặt · @l.Vang vắng</div>
+                                        break;
+                                    case TrangThaiBuoiHoc.ChuaMo:
+                                        <span class="tag tag-mute">Chưa mở</span>
+                                        break;
+                                    default:
+                                        <span class="text-secondary small">Chưa có buổi</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (l.TrangThai == TrangThaiBuoiHoc.DangMo)
+                                {
+                                    <div class="d-inline-flex gap-2">
+                                        <a class="btn btn-primary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@l.MaBuoiHoc">Theo dõi</a>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm"
+                                                data-bs-toggle="modal" data-bs-target="#hopDong"
+                                                data-ma-buoi="@l.MaBuoiHoc" data-mo-ta="@l.MaLHP · phòng @l.Phong">
+                                            Đóng điểm danh
+                                        </button>
+                                    </div>
+                                }
+                                else if (l.TrangThai == TrangThaiBuoiHoc.DaDong)
+                                {
+                                    <a class="btn btn-outline-secondary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@l.MaBuoiHoc">Xem kết quả</a>
+                                }
+                                else if (!laHomNay)
+                                {
+                                    <span class="small text-secondary">Chỉ mở được trong ngày học</span>
+                                }
+                                else if (l.Phong == null)
+                                {
+                                    <span class="small text-secondary">Lịch chưa có phòng</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="MoDiemDanh" method="post" class="d-inline-flex align-items-end gap-2 m-0">
+                                        <input type="hidden" name="maLich" value="@l.MaLich" />
+                                        <input type="hidden" name="ngay" value="@Model.Ngay.ToString("yyyy-MM-dd")" />
+                                        <div class="text-start">
+                                            <label class="form-label" for="gio-@l.MaLich">Tính từ</label>
+                                            <input id="gio-@l.MaLich" type="time" name="gioMo" class="form-control form-control-sm" style="width: 130px"
+                                                   value="@((l.NgayMo?.TimeOfDay is TimeSpan t ? TimeOnly.FromTimeSpan(t) : l.GioBatDau).ToString("HH:mm"))" required />
+                                        </div>
+                                        <div class="text-start">
+                                            <label class="form-label" for="moc-@l.MaLich">Muộn sau (phút)</label>
+                                            <input id="moc-@l.MaLich" type="number" name="mocDiMuonPhut" class="form-control form-control-sm" style="width: 90px"
+                                                   value="@l.MocDiMuonPhut" min="0" max="@DiemDanhService.MocDiMuonToiDa" required />
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm">Mở điểm danh</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<div class="panel" style="max-width: 760px">
+    <div class="panel-head">
+        <span class="fw-semibold">Tạo buổi học bù</span>
+        <span class="label">Ngoài thứ cố định của lịch</span>
+    </div>
+    @if (Model.TatCaLich.Count == 0)
+    {
+        <div class="empty">Bạn chưa được phân công lớp học phần nào.</div>
+    }
+    else
+    {
+        <form asp-action="TaoBuoi" method="post" class="d-flex flex-wrap align-items-end gap-2 p-3 m-0">
+            <div class="flex-grow-1">
+                <label class="form-label" for="lichBu">Lịch học</label>
+                <select id="lichBu" name="maLich" class="form-select form-select-sm" required>
+                    @foreach (var l in Model.TatCaLich)
+                    {
+                        <option value="@l.MaLich">@l.MoTa</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="ngayBu">Ngày</label>
+                <input id="ngayBu" type="date" name="ngay" class="form-control form-control-sm" value="@Model.Ngay.ToString("yyyy-MM-dd")" required />
+            </div>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Tạo buổi</button>
+        </form>
+    }
+</div>
+
+<partial name="_HopDongDiemDanh" model="quayLai" />

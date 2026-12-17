@@ -1,0 +1,215 @@
+﻿@using WebDiemDanhRFID.Models
+@using WebDiemDanhRFID.Services
+@model WebDiemDanhRFID.Dtos.TrangChuyenCanDto
+@{
+    ViewData["Title"] = "Chuyên cần của tôi";
+
+    // Lớp vượt ngưỡng / sắp vượt ngưỡng để hiện cảnh báo ở đầu trang
+    var lopVuotNguong = new List<ChuyenCanLopHocPhan>();
+    var lopSapVuot = new List<ChuyenCanLopHocPhan>();
+    foreach (var lop in Model.DanhSachLop)
+    {
+        if (lop.VuotNguong) lopVuotNguong.Add(lop);
+        else if (lop.SapVuotNguong) lopSapVuot.Add(lop);
+    }
+
+    string tenLopDangLoc = "";
+    foreach (var lop in Model.DanhSachLop)
+    {
+        if (lop.MaLHP == Model.MaLHPDangLoc) tenLopDangLoc = lop.TenHP;
+    }
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3">Chuyên cần của tôi</h1>
+    </div>
+    <span class="label">@Model.DanhSachLop.Count lớp học phần</span>
+</div>
+
+@* Cảnh báo vắng *@
+@foreach (var lop in lopVuotNguong)
+{
+    <div class="notice notice-err">
+        <div>
+            <strong>@lop.TenHP</strong> <span class="mono text-secondary">(@lop.MaLHP)</span>:
+            bạn đã vắng <strong class="mono">@lop.SoVang</strong> buổi, đạt ngưỡng vắng tối đa
+            <span class="mono">@lop.NguongVangToiDa</span> buổi. Hãy liên hệ giảng viên.
+        </div>
+    </div>
+}
+@foreach (var lop in lopSapVuot)
+{
+    <div class="notice notice-warn">
+        <div>
+            <strong>@lop.TenHP</strong> <span class="mono text-secondary">(@lop.MaLHP)</span>:
+            bạn đã vắng <span class="mono">@lop.SoVang</span>/<span class="mono">@lop.NguongVangToiDa</span> buổi —
+            vắng thêm 1 buổi nữa sẽ chạm ngưỡng.
+        </div>
+    </div>
+}
+
+@* Chuyên cần theo lớp học phần *@
+<div class="panel mb-4">
+    <div class="panel-head">
+        <span class="label">Chuyên cần theo lớp học phần</span>
+        <span class="small text-secondary">Đã gộp mọi lịch học trong tuần của lớp</span>
+    </div>
+    @if (Model.DanhSachLop.Count == 0)
+    {
+        <div class="empty">Bạn chưa đăng ký lớp học phần nào.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Lớp học phần</th>
+                        <th style="min-width: 180px">Chuyên cần</th>
+                        <th class="text-end">Có mặt</th>
+                        <th class="text-end">Đi muộn</th>
+                        <th class="text-end">Vắng / Ngưỡng</th>
+                        <th>Tình trạng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lop in Model.DanhSachLop)
+                    {
+                        string mauThanh = "";
+                        if (lop.VuotNguong) mauThanh = "meter-err";
+                        else if (lop.SapVuotNguong) mauThanh = "meter-warn";
+
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@lop.TenHP</div>
+                                <div class="mono small text-secondary">
+                                    @lop.MaLHP@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "")@(lop.GiangVien != null ? " · " + lop.GiangVien : "")
+                                </div>
+                            </td>
+                            <td>
+                                @if (lop.TongBuoi == 0)
+                                {
+                                    <span class="small text-secondary">Chưa có buổi nào</span>
+                                }
+                                else
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="meter @mauThanh" title="@lop.PhanTramChuyenCan%"><span style="width: @lop.PhanTramChuyenCan%"></span></div>
+                                        <span class="mono">@lop.PhanTramChuyenCan%</span>
+                                    </div>
+                                    <div class="small text-secondary mono">@(lop.SoCoMat + lop.SoDiMuon)/@lop.TongBuoi buổi</div>
+                                }
+                            </td>
+                            <td class="mono text-end">@lop.SoCoMat</td>
+                            <td class="mono text-end">@lop.SoDiMuon</td>
+                            <td class="mono text-end">@lop.SoVang / @lop.NguongVangToiDa</td>
+                            <td>
+                                @if (lop.VuotNguong)
+                                {
+                                    <span class="tag tag-err">Vượt ngưỡng vắng</span>
+                                }
+                                else if (lop.SapVuotNguong)
+                                {
+                                    <span class="tag tag-warn">Sắp chạm ngưỡng</span>
+                                }
+                                else
+                                {
+                                    <span class="tag tag-ok">Bình thường</span>
+                                    <div class="small text-secondary mt-1">Còn được vắng @lop.SoBuoiConDuocVang buổi</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="row-actions">
+                                    <a asp-route-maLHP="@lop.MaLHP" asp-fragment="lich-su">Lịch sử</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@* Lịch sử buổi học *@
+<div class="panel" id="lich-su">
+    <div class="panel-head flex-wrap gap-2">
+        <span class="label">Lịch sử buổi học@(Model.MaLHPDangLoc != null ? " · " + tenLopDangLoc : "")</span>
+        @if (Model.DanhSachLop.Count > 1)
+        {
+            <div class="filter">
+                <a class="@(Model.MaLHPDangLoc == null ? "active" : "")" asp-route-maLHP="" asp-fragment="lich-su">Tất cả</a>
+                @foreach (var lop in Model.DanhSachLop)
+                {
+                    <a class="mono @(Model.MaLHPDangLoc == lop.MaLHP ? "active" : "")" asp-route-maLHP="@lop.MaLHP" asp-fragment="lich-su" title="@lop.TenHP">@lop.MaLHP</a>
+                }
+            </div>
+        }
+    </div>
+    @if (Model.LichSu.Count == 0)
+    {
+        <div class="empty">Chưa có buổi học nào được mở điểm danh.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Lớp học phần</th>
+                        <th>Tiết</th>
+                        <th>Phòng</th>
+                        <th>Giờ chạm</th>
+                        <th>Kết quả</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.LichSu)
+                    {
+                        <tr>
+                            <td>
+                                <div class="mono">@b.Ngay.ToString("dd/MM/yyyy")</div>
+                                <div class="small text-secondary">@GioVietNam.TenThu(GioVietNam.LayThu(b.Ngay))</div>
+                            </td>
+                            <td>
+                                <div>@b.TenHP</div>
+                                <div class="mono small text-secondary">@b.MaLHP</div>
+                            </td>
+                            <td>
+                                <div class="mono">@b.GioBatDau.ToString("HH:mm")–@b.GioKetThuc.ToString("HH:mm")</div>
+                                <div class="small text-secondary">tiết @b.TietBatDau–@b.TietKetThuc</div>
+                            </td>
+                            <td class="mono">@(b.Phong ?? "—")</td>
+                            <td class="mono">@(b.ThoiGianCham != null ? b.ThoiGianCham.Value.ToString("HH:mm:ss") : "—")</td>
+                            <td>
+                                @if (b.TrangThaiDiemDanh == TrangThaiDiemDanh.CoMat)
+                                {
+                                    <span class="tag tag-ok">Có mặt</span>
+                                }
+                                else if (b.TrangThaiDiemDanh == TrangThaiDiemDanh.DiMuon)
+                                {
+                                    <span class="tag tag-warn">Đi muộn</span>
+                                }
+                                else if (b.TrangThaiDiemDanh == TrangThaiDiemDanh.Vang)
+                                {
+                                    <span class="tag tag-err">Vắng</span>
+                                }
+                                else if (b.TrangThaiBuoi == TrangThaiBuoiHoc.DangMo)
+                                {
+                                    <span class="tag tag-live">Đang mở · chưa chạm thẻ</span>
+                                }
+                                else
+                                {
+                                    <span class="tag tag-mute">Không ghi nhận</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

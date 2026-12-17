@@ -1,0 +1,11 @@
+@model WebDiemDanhRFID.Models.HocPhan
+@{
+    ViewData["Title"] = "Sửa học phần";
+    ViewData["LaSua"] = true;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Học phần</a></div><h1 class="h3">Sửa học phần</h1></div></div>
+<form asp-action="Edit" class="panel form-panel">
+    <div class="panel-body"><partial name="_Form" /></div>
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm">Lưu</button></div>
+</form>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

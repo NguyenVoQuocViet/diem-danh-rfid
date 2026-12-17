@@ -1,0 +1,20 @@
+@model WebDiemDanhRFID.Models.NguoiDung
+@{
+    ViewData["Title"] = "Xóa tài khoản";
+    var soLop = (int)ViewData["SoLop"]!;
+    var laMinh = ViewData["LaMinh"] is true;
+    string? lyDo = laMinh ? "Không thể tự xóa tài khoản của mình."
+                 : soLop > 0 ? $"Giảng viên đang phụ trách {soLop} lớp học phần; phân công lại trước khi xóa." : null;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Tài khoản</a></div><h1 class="h3">Xóa tài khoản?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaND" />
+    <dl class="kv">
+        <dt>Mã</dt><dd class="mono">@Model.MaND</dd>
+        <dt>Mã đăng nhập</dt><dd class="mono">@Model.TenDangNhap</dd>
+        <dt>Họ tên</dt><dd>@(Model.HoTen ?? Model.SinhVien?.HoTen ?? "—")</dd>
+    </dl>
+    <p class="small text-secondary px-3">Chỉ xóa tài khoản đăng nhập; hồ sơ sinh viên và dữ liệu điểm danh giữ nguyên.</p>
+    @if (lyDo != null) { <div class="notice notice-err m-3">Không thể xóa: @lyDo</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(lyDo != null)">Xóa</button></div>
+</form>

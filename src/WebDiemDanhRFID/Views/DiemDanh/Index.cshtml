@@ -1,0 +1,56 @@
+﻿@model List<WebDiemDanhRFID.Dtos.BuoiDangMoDto>
+@{
+    ViewData["Title"] = "Buổi đang mở điểm danh";
+}
+
+<div class="d-flex align-items-end justify-content-between mb-3">
+    <div>
+        <h1 class="h3 mb-0">Buổi đang mở điểm danh</h1>
+    </div>
+    <span class="label">@Model.Count buổi</span>
+</div>
+
+<div class="panel">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            Hiện không có buổi nào đang mở điểm danh. Khi giảng viên mở điểm danh cho một buổi học,
+            buổi đó sẽ xuất hiện ở đây.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Phòng</th>
+                        <th>Lớp học phần</th>
+                        <th>Giảng viên</th>
+                        <th>Mở lúc</th>
+                        <th class="text-end">Đã chạm / Sĩ số</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        <tr>
+                            <td class="mono">@b.Phong</td>
+                            <td>
+                                <div class="fw-semibold">@b.TenHP</div>
+                                <div class="mono small text-secondary">@b.MaLHP@(b.Nhom != null ? " · Nhóm " + b.Nhom : "")</div>
+                            </td>
+                            <td>@(b.GiangVien ?? "—")</td>
+                            <td class="mono">@(b.NgayMo?.ToString("HH:mm dd/MM") ?? "—")</td>
+                            <td class="mono text-end">@b.DaCham / @b.SiSo</td>
+                            <td class="text-end">
+                                <a class="btn btn-primary btn-sm" asp-action="TrucTiep" asp-route-id="@b.MaBuoiHoc">Theo dõi</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

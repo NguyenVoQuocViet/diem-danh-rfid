@@ -1,0 +1,32 @@
+@model string
+@* Hộp thoại xác nhận đóng điểm danh. Nút mở cần data-bs-toggle="modal" data-bs-target="#hopDong" data-ma-buoi data-mo-ta *@
+<div class="modal fade" id="hopDong" tabindex="-1" aria-labelledby="hopDongTieuDe" aria-hidden="true">
+    <div class="modal-dialog">
+        <form asp-controller="BuoiHoc" asp-action="DongDiemDanh" method="post" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h6 mb-0" id="hopDongTieuDe">Đóng điểm danh?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Huỷ"></button>
+            </div>
+            <div class="modal-body small">
+                <p class="mb-2"><span class="mono" data-vi-tri="moTa"></span></p>
+                <p class="mb-0 text-secondary">
+                    Sau khi đóng, thiết bị sẽ không nhận điểm danh cho buổi này nữa và mọi sinh viên đã đăng ký
+                    mà chưa chạm thẻ sẽ bị đánh <strong>Vắng</strong>. Không thể mở lại buổi đã đóng.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <input type="hidden" name="maBuoiHoc" data-vi-tri="maBuoi" />
+                <input type="hidden" name="quayLai" value="@Model" />
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-primary btn-sm">Đóng điểm danh</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.getElementById("hopDong").addEventListener("show.bs.modal", function (e) {
+        var nut = e.relatedTarget;
+        this.querySelector('[data-vi-tri="maBuoi"]').value = nut.getAttribute("data-ma-buoi");
+        this.querySelector('[data-vi-tri="moTa"]').textContent = nut.getAttribute("data-mo-ta");
+    });
+</script>

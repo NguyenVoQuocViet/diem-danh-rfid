@@ -1,0 +1,24 @@
+@model WebDiemDanhRFID.Models.ThietBi
+@{
+    var laSua = ViewData["LaSua"] is true;
+    var dsPhong = ViewData["DsPhong"] as List<string> ?? new();
+}
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="field">
+    <label asp-for="MaTB" class="form-label"></label>
+    <input asp-for="MaTB" class="form-control mono" readonly="@laSua" placeholder="vd. ESP_G3103" />
+    <span asp-validation-for="MaTB" class="text-danger"></span>
+    <div class="hint">Phải trùng <span class="mono">DEVICE_ID</span> nạp trong firmware ESP32.</div>
+</div>
+<div class="field">
+    <label asp-for="Phong" class="form-label"></label>
+    <input asp-for="Phong" class="form-control mono" style="max-width: 240px" list="dsPhong" placeholder="vd. G3.103" autocomplete="off" />
+    <datalist id="dsPhong">@foreach (var p in dsPhong) { <option value="@p"></option> }</datalist>
+    <span asp-validation-for="Phong" class="text-danger"></span>
+    <div class="hint">Trùng với phòng trong lịch học để thiết bị nhận đúng buổi.</div>
+</div>
+<div class="form-check">
+    <input asp-for="DangHoatDong" class="form-check-input" />
+    <label asp-for="DangHoatDong" class="form-check-label"></label>
+    <div class="hint">Tắt khi thiết bị hỏng hoặc bị thu hồi: lượt chạm từ thiết bị này sẽ bị từ chối.</div>
+</div>

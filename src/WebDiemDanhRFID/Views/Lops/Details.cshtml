@@ -1,0 +1,28 @@
+﻿@model WebDiemDanhRFID.Models.Lop
+@{ ViewData["Title"] = "Lớp " + Model.MaLop; }
+<div class="page-head">
+    <div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lớp</a></div><h1 class="h3 mono">@Model.MaLop</h1></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.MaLop">Sửa</a><a class="btn btn-outline-secondary btn-sm" asp-controller="SinhViens" asp-action="Create">Thêm sinh viên</a></div>
+</div>
+<div class="panel mb-3" style="max-width: 640px">
+    <dl class="kv">
+        <dt>@Html.DisplayNameFor(m => m.Nganh)</dt><dd>@(Model.Nganh ?? "—")</dd>
+        <dt>@Html.DisplayNameFor(m => m.Khoa)</dt><dd class="mono">@(Model.Khoa ?? "—")</dd>
+    </dl>
+</div>
+<div class="panel">
+    <div class="panel-head"><span class="fw-semibold">Sinh viên</span><span class="label">@Model.SinhViens.Count</span></div>
+    @if (Model.SinhViens.Count == 0) { <div class="empty">Lớp chưa có sinh viên.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>MSSV</th><th>Họ tên</th><th>UID thẻ</th></tr></thead>
+            <tbody>
+                @foreach (var sv in Model.SinhViens)
+                {
+                    <tr><td class="mono"><a asp-controller="SinhViens" asp-action="Details" asp-route-id="@sv.MSSV">@sv.MSSV</a></td><td>@sv.HoTen</td><td class="mono">@(sv.UidThe ?? "—")</td></tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</div>

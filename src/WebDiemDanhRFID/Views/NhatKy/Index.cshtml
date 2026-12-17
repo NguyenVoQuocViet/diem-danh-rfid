@@ -1,0 +1,106 @@
+﻿@using WebDiemDanhRFID.Models
+@model WebDiemDanhRFID.Dtos.TrangNhatKyDto
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+    bool laQuetThe = Model.Loai == LoaiLog.QuetThe;
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3">Nhật ký hệ thống</h1>
+    </div>
+</div>
+
+<partial name="_ThongBao" />
+
+@* 2 tab: log quét thẻ / log mở-đóng điểm danh *@
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+    <div class="filter">
+        <a class="@(laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="QuetThe">Quét thẻ · @Model.SoLogQuetThe</a>
+        <a class="@(!laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="DiemDanh">Mở / đóng điểm danh · @Model.SoLogDiemDanh</a>
+    </div>
+
+    <form method="get" class="d-flex flex-wrap align-items-end gap-2 m-0">
+        <input type="hidden" name="loai" value="@Model.Loai" />
+        <div>
+            <label class="form-label" for="ngay">Ngày</label>
+            <input class="form-control form-control-sm" type="date" id="ngay" name="ngay" value="@Model.Ngay?.ToString("yyyy-MM-dd")" style="width: 150px" />
+        </div>
+        <div>
+            <label class="form-label" for="tim">@(laQuetThe ? "UID / MSSV / thiết bị" : "Mã người dùng")</label>
+            <input class="form-control form-control-sm" type="search" id="tim" name="tim" value="@Model.Tim" style="width: 180px" />
+        </div>
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Lọc</button>
+        <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-loai="@Model.Loai">Bỏ lọc</a>
+    </form>
+</div>
+
+<div class="panel">
+    @if (Model.DanhSach.Count == 0)
+    {
+        <div class="empty">Không có log nào phù hợp.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        @if (laQuetThe)
+                        {
+                            <th>UID thẻ</th>
+                            <th>MSSV</th>
+                            <th>Thiết bị · Phòng</th>
+                        }
+                        else
+                        {
+                            <th>Người thực hiện</th>
+                            <th>Phòng</th>
+                        }
+                        <th class="text-end">Buổi</th>
+                        <th>Hành động</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.DanhSach)
+                    {
+                        <tr>
+                            <td>
+                                <div class="mono">@l.ThoiGian.ToString("HH:mm:ss")</div>
+                                <div class="mono small text-secondary">@l.ThoiGian.ToString("dd/MM/yyyy")</div>
+                            </td>
+                            @if (laQuetThe)
+                            {
+                                <td class="mono">@l.Uid</td>
+                                <td class="mono">@(l.MSSV ?? "—")</td>
+                                <td>
+                                    <div class="mono">@l.MaTB</div>
+                                    <div class="mono small text-secondary">@(l.Phong ?? "—")</div>
+                                </td>
+                            }
+                            else
+                            {
+                                <td class="mono">@(l.MaND ?? "—")</td>
+                                <td class="mono">@(l.Phong ?? "—")</td>
+                            }
+                            <td class="mono text-end">@(l.MaBuoiHoc != null ? "#" + l.MaBuoiHoc : "—")</td>
+                            <td>
+                                <partial name="_TagHanhDong" model="l" />
+                                <div class="small text-secondary mt-1">@l.NoiDung</div>
+                            </td>
+                            <td class="text-end">
+                                <div class="row-actions">
+                                    <a asp-action="ChiTiet" asp-route-id="@l.MaLog">Chi tiết</a>
+                                    <a asp-action="Xoa" asp-route-id="@l.MaLog" class="danger">Xóa</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <partial name="_PhanTrang" model="(Model.Trang, Model.SoTrang)" />
+    }
+</div>

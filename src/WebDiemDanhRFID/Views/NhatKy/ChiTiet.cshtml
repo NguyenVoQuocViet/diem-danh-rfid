@@ -1,0 +1,14 @@
+@model WebDiemDanhRFID.Models.Log
+@{
+    ViewData["Title"] = "Log #" + Model.MaLog;
+}
+<div class="page-head">
+    <div>
+        <div class="label"><a asp-action="Index" asp-route-loai="@Model.LoaiLog" class="text-reset text-decoration-none">← Nhật ký hệ thống</a></div>
+        <h1 class="h3">Log #@Model.MaLog</h1>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Xoa" asp-route-id="@Model.MaLog">Xóa</a>
+</div>
+<div class="panel form-panel">
+    <partial name="_ThongTinLog" model="Model" />
+</div>

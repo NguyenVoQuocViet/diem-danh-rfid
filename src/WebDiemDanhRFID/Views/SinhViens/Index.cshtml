@@ -1,0 +1,49 @@
+﻿@model IEnumerable<WebDiemDanhRFID.Models.SinhVien>
+@{
+    ViewData["Title"] = "Sinh viên & thẻ";
+    var chuaCoThe = ViewData["ChuaCoThe"] is true;
+}
+<div class="page-head">
+    <div><h1 class="h3">Sinh viên &amp; thẻ</h1></div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" class="search m-0">
+            <input type="search" name="q" value="@ViewData["q"]" class="form-control form-control-sm" placeholder="Tìm MSSV, họ tên, UID…" aria-label="Tìm kiếm" />
+            <div class="form-check align-self-center ms-1">
+                <input class="form-check-input" type="checkbox" name="chuaCoThe" value="true" id="chuaCoThe" checked="@chuaCoThe" onchange="this.form.submit()" />
+                <label class="form-check-label small text-nowrap" for="chuaCoThe">Chưa có thẻ</label>
+            </div>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Tìm</button>
+        </form>
+        <a class="btn btn-primary btn-sm" asp-action="Create">Thêm sinh viên</a>
+    </div>
+</div>
+<div class="panel">
+    @if (!Model.Any()) { <div class="empty">Không có sinh viên nào phù hợp.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>MSSV</th><th>Họ tên</th><th>Lớp</th><th>UID thẻ</th><th>Email</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="mono">@item.MSSV</td>
+                            <td class="fw-medium">@item.HoTen</td>
+                            <td class="mono">@(item.MaLop ?? "—")</td>
+                            <td>@if (item.UidThe != null) { <span class="mono">@item.UidThe</span> } else { <span class="tag tag-warn">Chưa gán</span> }</td>
+                            <td class="small text-secondary">@(item.Email ?? "—")</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@item.MSSV">Chi tiết</a>
+                                    <a asp-action="Edit" asp-route-id="@item.MSSV">@(item.UidThe == null ? "Gán thẻ" : "Sửa")</a>
+                                    <a asp-action="Delete" asp-route-id="@item.MSSV" class="danger">Xóa</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

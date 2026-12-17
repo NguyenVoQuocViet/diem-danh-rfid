@@ -1,0 +1,28 @@
+/* Trang điểm danh trực tiếp (ô số liệu .stats dùng chung trong site.css) */
+.session-meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 12px; }
+.session-meta .item { display: flex; flex-direction: column; gap: 2px; }
+.session-meta .value { font-size: .875rem; }
+
+/* Đèn trạng thái kết nối realtime */
+.live { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line-strong); border-left-width: 3px; border-radius: 0; background: var(--surface); }
+.live .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-subtle); }
+.live[data-state="on"] { border-color: var(--info-line); border-left-color: var(--accent); background: var(--info-soft); color: var(--info); }
+.live[data-state="off"] { border-left-color: var(--danger); }
+.live[data-state="on"] .dot { background: var(--accent); animation: blink 1.6s ease-out infinite; }
+.live[data-state="off"] .dot { background: var(--danger); }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .live[data-state="on"] .dot { animation: none; } }
+
+#trangDiemDanh > .stats { margin-bottom: 0; }
+.progress-line { height: 4px; background: var(--line); overflow: hidden; margin-top: 12px; }
+.progress-line > span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s ease-out; }
+
+/* Dòng vừa chạm thẻ: nền màu nhấn nhạt rồi mờ dần */
+#bangDaCham tr.moi > td { background: var(--accent-soft); }
+#bangDaCham tr.moi > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+#bangDaCham tr > td { transition: background-color 1.2s ease-out; }
+
+.list-chua-cham { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
+.list-chua-cham li { display: flex; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: .875rem; }
+.list-chua-cham li:last-child { border-bottom: 0; }
+.list-chua-cham .mono { color: var(--text-muted); min-width: 72px; }

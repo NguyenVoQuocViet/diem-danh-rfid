@@ -1,0 +1,17 @@
+@model WebDiemDanhRFID.Models.LopHocPhan
+@{
+    ViewData["Title"] = "Xóa lớp học phần";
+    var lyDo = ViewData["LyDoKhongXoa"] as string;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lớp học phần</a></div><h1 class="h3">Xóa lớp học phần?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaLHP" />
+    <dl class="kv">
+        <dt>Mã lớp HP</dt><dd class="mono">@Model.MaLHP</dd>
+        <dt>Học phần</dt><dd>@Model.HocPhan.TenHP</dd>
+        <dt>Nhóm</dt><dd class="mono">@(Model.Nhom ?? "—")</dd>
+        <dt>Giảng viên</dt><dd>@(Model.GiangVien?.HoTen ?? "—")</dd>
+    </dl>
+    @if (lyDo != null) { <div class="notice notice-err m-3">Không thể xóa: lớp @lyDo. Hãy xóa lịch học và hủy đăng ký trước.</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(lyDo != null)">Xóa</button></div>
+</form>

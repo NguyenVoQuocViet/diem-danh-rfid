@@ -1,0 +1,32 @@
+@model WebDiemDanhRFID.Models.LopHocPhan
+@{ var laSua = ViewData["LaSua"] is true; }
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="row g-3">
+    <div class="col-sm-6 field">
+        <label asp-for="MaLHP" class="form-label"></label>
+        <input asp-for="MaLHP" class="form-control mono" readonly="@laSua" placeholder="vd. SOT355-02" />
+        <span asp-validation-for="MaLHP" class="text-danger"></span>
+    </div>
+    <div class="col-sm-3 field">
+        <label asp-for="Nhom" class="form-label"></label>
+        <input asp-for="Nhom" class="form-control mono" placeholder="02" />
+        <span asp-validation-for="Nhom" class="text-danger"></span>
+    </div>
+    <div class="col-sm-3 field">
+        <label asp-for="NguongVangToiDa" class="form-label">Ngưỡng vắng</label>
+        <input asp-for="NguongVangToiDa" class="form-control mono" min="0" max="100" />
+        <span asp-validation-for="NguongVangToiDa" class="text-danger"></span>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="MaHP" class="form-label"></label>
+    <select asp-for="MaHP" class="form-select" asp-items="ViewBag.MaHP"><option value="">— Chọn học phần —</option></select>
+    <span asp-validation-for="MaHP" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="MaGV" class="form-label"></label>
+    <select asp-for="MaGV" class="form-select" asp-items="ViewBag.MaGV"><option value="">— Chưa phân công —</option></select>
+    <span asp-validation-for="MaGV" class="text-danger"></span>
+    <div class="hint">Giảng viên được phân công sẽ mở/đóng điểm danh cho lớp này.</div>
+</div>
+<div class="hint">Ngưỡng vắng: cảnh báo khi số buổi vắng của sinh viên (gộp mọi lịch của lớp) đạt ngưỡng này.</div>

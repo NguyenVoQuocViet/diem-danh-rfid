@@ -1,0 +1,19 @@
+@model WebDiemDanhRFID.Models.Lop
+@{ var laSua = ViewData["LaSua"] is true; }
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="field">
+    <label asp-for="MaLop" class="form-label"></label>
+    <input asp-for="MaLop" class="form-control mono" readonly="@laSua" placeholder="vd. 66.CNTT-1" />
+    @if (laSua) { <div class="hint">Mã lớp là khóa chính, không sửa được.</div> }
+    <span asp-validation-for="MaLop" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="Nganh" class="form-label"></label>
+    <input asp-for="Nganh" class="form-control" placeholder="vd. Công nghệ thông tin" />
+    <span asp-validation-for="Nganh" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="Khoa" class="form-label"></label>
+    <input asp-for="Khoa" class="form-control mono" placeholder="vd. K66" />
+    <span asp-validation-for="Khoa" class="text-danger"></span>
+</div>

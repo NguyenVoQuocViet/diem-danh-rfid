@@ -1,0 +1,46 @@
+@model WebDiemDanhRFID.Dtos.TaiKhoanFormDto
+@using WebDiemDanhRFID.Models
+@{
+    var laSua = ViewData["LaSua"] is true;
+    var laMinh = ViewData["LaMinh"] is true;
+}
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<input type="hidden" asp-for="MaND" />
+<div class="field">
+    <label asp-for="VaiTro" class="form-label"></label>
+    <select asp-for="VaiTro" class="form-select" id="chonVaiTro" disabled="@laMinh">
+        <option value="@VaiTro.GiangVien">Giảng viên — điều khiển các lớp học phần mình dạy</option>
+        <option value="@VaiTro.QuanLy">Quản lý — toàn quyền dữ liệu &amp; báo cáo</option>
+        <option value="@VaiTro.SinhVien">Sinh viên — chỉ xem chuyên cần của mình</option>
+    </select>
+    @if (laMinh) { <input type="hidden" asp-for="VaiTro" /><div class="hint">Không thể tự đổi vai trò của chính mình.</div> }
+</div>
+<div class="field" data-vai-tro="GV">
+    <label asp-for="TenDangNhap" class="form-label">Mã số đăng nhập (MSGV / mã quản lý)</label>
+    <input asp-for="TenDangNhap" class="form-control mono" inputmode="numeric" placeholder="vd. 10011001" autocomplete="off" />
+    <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+</div>
+<div class="field" data-vai-tro="GV">
+    <label asp-for="HoTen" class="form-label"></label>
+    <input asp-for="HoTen" class="form-control" />
+    <span asp-validation-for="HoTen" class="text-danger"></span>
+</div>
+<div class="field" data-vai-tro="SV">
+    <label asp-for="MSSV" class="form-label"></label>
+    <select asp-for="MSSV" class="form-select" asp-items="ViewBag.MSSV"><option value="">— Chọn sinh viên —</option></select>
+    <div class="hint">Sinh viên đăng nhập bằng MSSV. Chỉ liệt kê sinh viên chưa có tài khoản; họ tên lấy từ hồ sơ sinh viên.</div>
+</div>
+@if (!laSua)
+{
+    <div class="hint">Mật khẩu mặc định — @WebDiemDanhRFID.Services.TaiKhoanService.MoTaMatKhauMacDinh. Người dùng phải đổi ở lần đăng nhập đầu.</div>
+}
+<script>
+    (function () {
+        const chon = document.getElementById("chonVaiTro");
+        const capNhat = () => {
+            const laSV = chon.value === "@VaiTro.SinhVien";
+            document.querySelectorAll("[data-vai-tro]").forEach(el => el.hidden = (el.dataset.vaiTro === "SV") !== laSV);
+        };
+        chon.addEventListener("change", capNhat); capNhat();
+    })();
+</script>

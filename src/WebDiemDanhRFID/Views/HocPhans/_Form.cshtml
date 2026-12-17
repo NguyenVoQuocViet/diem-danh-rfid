@@ -1,0 +1,19 @@
+@model WebDiemDanhRFID.Models.HocPhan
+@{ var laSua = ViewData["LaSua"] is true; }
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="field">
+    <label asp-for="MaHP" class="form-label"></label>
+    <input asp-for="MaHP" class="form-control mono" readonly="@laSua" placeholder="vd. SOT355" />
+    @if (laSua) { <div class="hint">Mã học phần là khóa chính, không sửa được.</div> }
+    <span asp-validation-for="MaHP" class="text-danger"></span>
+</div>
+<div class="field">
+    <label asp-for="TenHP" class="form-label"></label>
+    <input asp-for="TenHP" class="form-control" placeholder="vd. Phát triển ứng dụng Web" />
+    <span asp-validation-for="TenHP" class="text-danger"></span>
+</div>
+<div class="field" style="max-width: 160px">
+    <label asp-for="SoTinChi" class="form-label"></label>
+    <input asp-for="SoTinChi" class="form-control mono" min="0" max="20" />
+    <span asp-validation-for="SoTinChi" class="text-danger"></span>
+</div>

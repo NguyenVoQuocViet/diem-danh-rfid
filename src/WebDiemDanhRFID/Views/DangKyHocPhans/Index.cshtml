@@ -1,0 +1,45 @@
+﻿@model IEnumerable<WebDiemDanhRFID.Models.DangKyHocPhan>
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    var loc = ViewData["LocMaLHP"] as string;
+}
+<div class="page-head">
+    <div><h1 class="h3">Đăng ký học phần</h1></div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" class="search m-0">
+            <select name="maLHP" class="form-select form-select-sm" asp-items="ViewBag.MaLHP" onchange="this.form.submit()" aria-label="Lọc theo lớp học phần"><option value="">Tất cả lớp học phần</option></select>
+            <input type="search" name="q" value="@ViewData["q"]" class="form-control form-control-sm" style="width: 200px" placeholder="MSSV hoặc họ tên…" aria-label="Tìm sinh viên" />
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Lọc</button>
+        </form>
+        <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-maLHP="@loc">Đăng ký sinh viên</a>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-head"><span class="fw-semibold">@(loc ?? "Tất cả lớp học phần")</span><span class="label">@Model.Count() đăng ký</span></div>
+    @if (!Model.Any()) { <div class="empty">Không có đăng ký nào phù hợp.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Lớp học phần</th><th>MSSV</th><th>Họ tên</th><th>Ngày đăng ký</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="mono">@item.MaLHP</span> <span class="text-secondary small">· @item.LopHocPhan.HocPhan.TenHP</span></td>
+                            <td class="mono">@item.MSSV</td>
+                            <td>@item.SinhVien.HoTen</td>
+                            <td class="mono">@(item.NgayDangKy?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-controller="SinhViens" asp-action="Details" asp-route-id="@item.MSSV">Sinh viên</a>
+                                    <a asp-action="Delete" asp-route-mssv="@item.MSSV" asp-route-maLHP="@item.MaLHP" class="danger">Hủy đăng ký</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

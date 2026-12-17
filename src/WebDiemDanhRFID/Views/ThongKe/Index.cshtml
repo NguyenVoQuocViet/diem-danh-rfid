@@ -1,0 +1,146 @@
+﻿@using WebDiemDanhRFID.Models
+@model List<ThongKeLopHocPhan>
+@{
+    ViewData["Title"] = "Thống kê chuyên cần";
+    bool laQuanLy = User.IsInRole("QuanLy");
+
+    // Số liệu tổng quan
+    int tongSiSo = 0;
+    int tongBuoi = 0;
+    int tongSVVuot = 0;
+    int tongCoMat = 0;
+    int tongDiMuon = 0;
+    int tongVang = 0;
+    foreach (var lop in Model)
+    {
+        tongSiSo += lop.SiSo;
+        tongBuoi += lop.SoBuoiDaDong;
+        tongSVVuot += lop.SoSinhVienVuotNguong;
+        tongCoMat += lop.SoCoMat;
+        tongDiMuon += lop.SoDiMuon;
+        tongVang += lop.SoVang;
+    }
+    int tongBanGhi = tongCoMat + tongDiMuon + tongVang;
+    string phanTramChung = "—";
+    if (tongBanGhi > 0)
+    {
+        phanTramChung = Math.Round((tongCoMat + tongDiMuon) * 100.0 / tongBanGhi) + "%";
+    }
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="h3">Thống kê chuyên cần</h1>
+    </div>
+    <span class="label">@Model.Count lớp học phần</span>
+</div>
+
+<partial name="_ThongBao" />
+
+<div class="panel stats">
+    <div><div class="label">Lớp học phần</div><div class="value">@Model.Count</div></div>
+    <div><div class="label">Lượt sinh viên</div><div class="value">@tongSiSo</div></div>
+    <div><div class="label">Chuyên cần chung</div><div class="value">@phanTramChung</div></div>
+    <div><div class="label">SV vượt ngưỡng vắng</div><div class="value">@tongSVVuot</div></div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel"><div class="empty">Chưa có lớp học phần nào.</div></div>
+}
+else
+{
+    @* Biểu đồ: % chuyên cần trung bình mỗi lớp *@
+    <div class="panel mb-4">
+        <div class="panel-head">
+            <span class="label">Tỉ lệ chuyên cần theo lớp học phần</span>
+            <span class="small text-secondary">Bấm vào một lớp để xem chi tiết</span>
+        </div>
+        <div class="hbar">
+            @foreach (var lop in Model)
+            {
+                // Lớp có sinh viên vượt ngưỡng → tô đỏ; dưới 80% → tô vàng
+                string mau = "";
+                if (lop.SoSinhVienVuotNguong > 0) mau = "err";
+                else if (lop.TongBuoi > 0 && lop.PhanTramChuyenCan < 80) mau = "warn";
+
+                string moTa = lop.TenHP + " (" + lop.MaLHP + "): " + lop.PhanTramChuyenCan + "% · "
+                              + lop.SoCoMat + " có mặt, " + lop.SoDiMuon + " đi muộn, " + lop.SoVang + " vắng";
+
+                <a class="hbar-row" asp-action="ChiTiet" asp-route-maLHP="@lop.MaLHP" title="@moTa">
+                    <span class="hbar-name"><span class="mono">@lop.MaLHP</span> <span class="text-secondary">@lop.TenHP</span></span>
+                    <span class="hbar-track">
+                        @if (lop.TongBuoi > 0)
+                        {
+                            <span class="hbar-fill @mau" style="width: @lop.PhanTramChuyenCan%"></span>
+                        }
+                    </span>
+                    <span class="hbar-val">@(lop.TongBuoi > 0 ? lop.PhanTramChuyenCan + "%" : "—")</span>
+                </a>
+            }
+            <div class="hbar-axis">
+                <div></div>
+                <div><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+                <div></div>
+            </div>
+        </div>
+    </div>
+
+    @* Bảng số liệu *@
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Lớp học phần</th>
+                        <th class="text-end">Sĩ số</th>
+                        <th class="text-end">Buổi đã đóng</th>
+                        <th class="text-end">Có mặt</th>
+                        <th class="text-end">Đi muộn</th>
+                        <th class="text-end">Vắng</th>
+                        <th class="text-end">Chuyên cần</th>
+                        <th class="text-end">SV vượt ngưỡng</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lop in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@lop.TenHP</div>
+                                <div class="mono small text-secondary">
+                                    @lop.MaLHP@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "")@(laQuanLy && lop.GiangVien != null ? " · " + lop.GiangVien : "")
+                                </div>
+                            </td>
+                            <td class="mono text-end">@lop.SiSo</td>
+                            <td class="mono text-end">@lop.SoBuoiDaDong</td>
+                            <td class="mono text-end">@lop.SoCoMat</td>
+                            <td class="mono text-end">@lop.SoDiMuon</td>
+                            <td class="mono text-end">@lop.SoVang</td>
+                            <td class="mono text-end">@(lop.TongBuoi > 0 ? lop.PhanTramChuyenCan + "%" : "—")</td>
+                            <td class="text-end">
+                                @if (lop.SoSinhVienVuotNguong > 0)
+                                {
+                                    <span class="tag tag-err">@lop.SoSinhVienVuotNguong SV</span>
+                                }
+                                else
+                                {
+                                    <span class="mono text-secondary">0</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="row-actions">
+                                    <a asp-action="ChiTiet" asp-route-maLHP="@lop.MaLHP">Chi tiết</a>
+                                    <a asp-action="XuatExcel" asp-route-maLHP="@lop.MaLHP">Excel</a>
+                                    <a asp-action="XuatPdf" asp-route-maLHP="@lop.MaLHP">PDF</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+}

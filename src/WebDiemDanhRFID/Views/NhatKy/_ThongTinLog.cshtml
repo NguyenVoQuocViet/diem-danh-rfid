@@ -1,0 +1,22 @@
+@* Bảng thông tin một log (dùng ở trang chi tiết và trang xác nhận xóa) *@
+@using WebDiemDanhRFID.Models
+@model Log
+<dl class="kv">
+    <dt>Mã log</dt><dd class="mono">#@Model.MaLog</dd>
+    <dt>Loại</dt><dd>@(Model.LoaiLog == LoaiLog.QuetThe ? "Quét thẻ" : "Mở / đóng điểm danh")</dd>
+    <dt>Thời gian</dt><dd class="mono">@Model.ThoiGian.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+    <dt>Hành động</dt><dd><partial name="_TagHanhDong" model="Model" /></dd>
+    <dt>Nội dung</dt><dd>@(Model.NoiDung ?? "—")</dd>
+    @if (Model.LoaiLog == LoaiLog.QuetThe)
+    {
+        <dt>UID thẻ</dt><dd class="mono">@(Model.Uid ?? "—")</dd>
+        <dt>MSSV</dt><dd class="mono">@(Model.MSSV ?? "—")</dd>
+        <dt>Thiết bị</dt><dd class="mono">@(Model.MaTB ?? "—")</dd>
+    }
+    else
+    {
+        <dt>Người thực hiện</dt><dd class="mono">@(Model.MaND ?? "—")</dd>
+    }
+    <dt>Phòng</dt><dd class="mono">@(Model.Phong ?? "—")</dd>
+    <dt>Buổi học</dt><dd class="mono">@(Model.MaBuoiHoc != null ? "#" + Model.MaBuoiHoc : "—")</dd>
+</dl>

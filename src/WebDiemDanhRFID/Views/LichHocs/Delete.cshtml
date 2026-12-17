@@ -1,0 +1,18 @@
+@model WebDiemDanhRFID.Models.LichHoc
+@using WebDiemDanhRFID.Services
+@{
+    ViewData["Title"] = "Xóa lịch học";
+    var soBuoi = (int)ViewData["SoBuoi"]!;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lịch học</a></div><h1 class="h3">Xóa lịch học?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaLich" />
+    <dl class="kv">
+        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> · @Model.LopHocPhan.HocPhan.TenHP</dd>
+        <dt>Thứ</dt><dd>@GioVietNam.TenThu(Model.Thu)</dd>
+        <dt>Tiết</dt><dd class="mono">@Model.TietBatDau–@Model.TietKetThuc</dd>
+        <dt>Phòng</dt><dd class="mono">@(Model.Phong ?? "—")</dd>
+    </dl>
+    @if (soBuoi > 0) { <div class="notice notice-err m-3">Không thể xóa: đã có @soBuoi buổi học (kèm dữ liệu điểm danh) gắn với lịch này.</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(soBuoi > 0)">Xóa</button></div>
+</form>

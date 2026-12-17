@@ -1,0 +1,37 @@
+@model WebDiemDanhRFID.Models.LichHoc
+@using WebDiemDanhRFID.Models
+@using WebDiemDanhRFID.Services
+@{ ViewData["Title"] = "Lịch học " + Model.MaLHP; }
+<div class="page-head">
+    <div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lịch học</a> / Lịch #@Model.MaLich</div><h1 class="h3">@Model.LopHocPhan.HocPhan.TenHP</h1></div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.MaLich">Sửa</a>
+</div>
+<div class="panel mb-3" style="max-width: 640px">
+    <dl class="kv">
+        <dt>Lớp học phần</dt><dd><a class="mono" asp-controller="LopHocPhans" asp-action="Details" asp-route-id="@Model.MaLHP">@Model.MaLHP</a></dd>
+        <dt>Giảng viên</dt><dd>@(Model.LopHocPhan.GiangVien?.HoTen ?? "—")</dd>
+        <dt>Thứ</dt><dd>@GioVietNam.TenThu(Model.Thu)</dd>
+        <dt>Tiết</dt><dd class="mono">@Model.TietBatDau–@Model.TietKetThuc (@Model.TietBatDauNav.GioBatDau.ToString("HH:mm")–@Model.TietKetThucNav.GioKetThuc.ToString("HH:mm"))</dd>
+        <dt>Phòng</dt><dd class="mono">@(Model.Phong ?? "—")</dd>
+    </dl>
+</div>
+<div class="panel" style="max-width: 640px">
+    <div class="panel-head"><span class="fw-semibold">Buổi học đã tạo</span><span class="label">@Model.BuoiHocs.Count</span></div>
+    @if (Model.BuoiHocs.Count == 0) { <div class="empty">Chưa có buổi học nào từ lịch này.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Ngày</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var b in Model.BuoiHocs)
+                {
+                    <tr>
+                        <td class="mono">@b.Ngay.ToString("dd/MM/yyyy")</td>
+                        <td>@(b.TrangThai switch { TrangThaiBuoiHoc.DangMo => "Đang mở", TrangThaiBuoiHoc.DaDong => "Đã đóng", _ => "Chưa mở" })</td>
+                        <td class="text-end"><span class="row-actions"><a asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@b.MaBuoiHoc">Xem điểm danh</a></span></td>
+                    </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</div>

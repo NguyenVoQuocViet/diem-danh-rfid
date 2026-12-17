@@ -1,0 +1,16 @@
+﻿@model WebDiemDanhRFID.Models.Lop
+@{
+    ViewData["Title"] = "Xóa lớp";
+    var soSV = (int)ViewData["SoSinhVien"]!;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lớp</a></div><h1 class="h3">Xóa lớp?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaLop" />
+    <dl class="kv">
+        <dt>@Html.DisplayNameFor(m => m.MaLop)</dt><dd class="mono">@Model.MaLop</dd>
+        <dt>@Html.DisplayNameFor(m => m.Nganh)</dt><dd>@(Model.Nganh ?? "—")</dd>
+        <dt>@Html.DisplayNameFor(m => m.Khoa)</dt><dd class="mono">@(Model.Khoa ?? "—")</dd>
+    </dl>
+    @if (soSV > 0) { <div class="notice notice-err m-3">Không thể xóa: lớp còn @soSV sinh viên. Hãy chuyển sinh viên sang lớp khác trước.</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(soSV > 0)">Xóa</button></div>
+</form>

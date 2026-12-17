@@ -1,0 +1,65 @@
+﻿@model List<WebDiemDanhRFID.Dtos.TaiKhoanDongDto>
+@using WebDiemDanhRFID.Models
+@{
+    ViewData["Title"] = "Tài khoản";
+    var loc = ViewData["LocVaiTro"] as VaiTro?;
+    var soSV = (int)ViewData["SoSVChuaCoTK"]!;
+    string Ten(VaiTro v) => v switch { VaiTro.QuanLy => "Quản lý", VaiTro.GiangVien => "Giảng viên", _ => "Sinh viên" };
+}
+<div class="page-head">
+    <div><h1 class="h3">Tài khoản &amp; phân quyền</h1></div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" class="search m-0">
+            <select name="vaiTro" class="form-select form-select-sm" onchange="this.form.submit()" aria-label="Lọc vai trò">
+                <option value="">Tất cả vai trò</option>
+                @foreach (var v in Enum.GetValues<VaiTro>().Reverse()) { <option value="@v" selected="@(loc == v)">@Ten(v)</option> }
+            </select>
+        </form>
+        <a class="btn btn-primary btn-sm" asp-action="Create">Thêm tài khoản</a>
+    </div>
+</div>
+
+@if (soSV > 0)
+{
+    <form asp-action="TaoChoSinhVien" method="post" class="panel mb-3">
+        <div class="d-flex flex-wrap align-items-end gap-3 p-3">
+            <div class="me-auto">
+                <div class="fw-semibold">@soSV sinh viên chưa có tài khoản</div>
+                <div class="small text-secondary">Tạo hàng loạt: đăng nhập bằng MSSV, mật khẩu mặc định = họ tên + lớp (viết thường, không dấu, không khoảng trắng — vd. letandanh66.cnpm). Phải đổi ở lần đăng nhập đầu.</div>
+            </div>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Tạo @soSV tài khoản</button>
+        </div>
+    </form>
+}
+
+<div class="panel">
+    @if (Model.Count == 0) { <div class="empty">Không có tài khoản nào.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Mã</th><th>Mã đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Mật khẩu</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td class="mono">@t.MaND</td>
+                            <td class="mono">@t.TenDangNhap</td>
+                            <td>@t.Ten @if (t.MSSV != null) { <span class="mono small text-secondary">· @t.MSSV</span> }
+                                @if (t.SoLopPhuTrach > 0) { <span class="small text-secondary">· @t.SoLopPhuTrach lớp HP</span> }</td>
+                            <td><span class="tag tag-cat">@Ten(t.VaiTro)</span></td>
+                            <td>@if (t.CoMatKhau) { <span class="small text-secondary">Đã đặt</span> } else { <span class="tag tag-warn">Chưa đặt</span> }</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-action="Edit" asp-route-id="@t.MaND">Sửa</a>
+                                    <a asp-action="DatMatKhau" asp-route-id="@t.MaND">Đặt lại mật khẩu</a>
+                                    <a asp-action="Delete" asp-route-id="@t.MaND" class="danger">Xóa</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,35 @@
+﻿@model IEnumerable<WebDiemDanhRFID.Models.ThietBi>
+@{ ViewData["Title"] = "Đầu đọc thẻ"; }
+<div class="page-head">
+    <div><h1 class="h3">Đầu đọc thẻ</h1></div>
+    <a class="btn btn-primary btn-sm" asp-action="Create">Thêm thiết bị</a>
+</div>
+<div class="panel">
+    @if (!Model.Any()) { <div class="empty">Chưa có thiết bị nào.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Mã thiết bị (DEVICE_ID)</th><th>Phòng</th><th>Trạng thái</th><th>Lần kết nối cuối</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="mono">@item.MaTB</td>
+                            <td class="mono">@(item.Phong ?? "—")</td>
+                            <td>@if (item.DangHoatDong) { <span><span class="dot-on"></span>Đang hoạt động</span> } else { <span class="text-secondary"><span class="dot-off"></span>Đã tắt</span> }</td>
+                            <td class="mono small">@(item.LanKetNoiCuoi?.ToString("HH:mm:ss dd/MM/yyyy") ?? "Chưa kết nối")</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@item.MaTB">Chi tiết</a>
+                                    <a asp-action="Edit" asp-route-id="@item.MaTB">Sửa</a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaTB" class="danger">Xóa</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

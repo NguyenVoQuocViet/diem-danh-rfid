@@ -1,0 +1,25 @@
+@model WebDiemDanhRFID.Models.HocPhan
+@{ ViewData["Title"] = Model.TenHP; }
+<div class="page-head">
+    <div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Học phần</a> / <span class="mono">@Model.MaHP</span></div><h1 class="h3">@Model.TenHP</h1></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.MaHP">Sửa</a><a class="btn btn-outline-secondary btn-sm" asp-controller="LopHocPhans" asp-action="Create">Mở lớp học phần</a></div>
+</div>
+<div class="panel mb-3" style="max-width: 640px">
+    <dl class="kv"><dt>@Html.DisplayNameFor(m => m.SoTinChi)</dt><dd class="mono">@(Model.SoTinChi?.ToString() ?? "—")</dd></dl>
+</div>
+<div class="panel">
+    <div class="panel-head"><span class="fw-semibold">Lớp học phần</span><span class="label">@Model.LopHocPhans.Count</span></div>
+    @if (Model.LopHocPhans.Count == 0) { <div class="empty">Chưa mở lớp học phần nào.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Mã lớp HP</th><th>Nhóm</th><th>Giảng viên</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model.LopHocPhans.OrderBy(x => x.MaLHP))
+                {
+                    <tr><td class="mono"><a asp-controller="LopHocPhans" asp-action="Details" asp-route-id="@l.MaLHP">@l.MaLHP</a></td><td class="mono">@(l.Nhom ?? "—")</td><td>@(l.GiangVien?.HoTen ?? "—")</td></tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</div>

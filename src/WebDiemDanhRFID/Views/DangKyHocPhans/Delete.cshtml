@@ -1,0 +1,18 @@
+@model WebDiemDanhRFID.Models.DangKyHocPhan
+@{
+    ViewData["Title"] = "Hủy đăng ký";
+    var soDiemDanh = (int)ViewData["SoDiemDanh"]!;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" asp-route-maLHP="@Model.MaLHP" class="text-reset text-decoration-none">← Đăng ký học phần</a></div><h1 class="h3">Hủy đăng ký học phần?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    @* Khóa kép: gửi cả MSSV và MaLHP *@
+    <input type="hidden" name="mssv" value="@Model.MSSV" />
+    <input type="hidden" name="maLHP" value="@Model.MaLHP" />
+    <dl class="kv">
+        <dt>Sinh viên</dt><dd><span class="mono">@Model.MSSV</span> · @Model.SinhVien.HoTen</dd>
+        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> · @Model.LopHocPhan.HocPhan.TenHP</dd>
+        <dt>Ngày đăng ký</dt><dd class="mono">@(Model.NgayDangKy?.ToString("dd/MM/yyyy") ?? "—")</dd>
+    </dl>
+    @if (soDiemDanh > 0) { <div class="notice notice-err m-3">Không thể hủy: sinh viên đã có @soDiemDanh bản ghi điểm danh trong lớp này.</div> }
+    <div class="panel-foot"><a asp-action="Index" asp-route-maLHP="@Model.MaLHP" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(soDiemDanh > 0)">Hủy đăng ký</button></div>
+</form>

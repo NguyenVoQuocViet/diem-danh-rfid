@@ -1,0 +1,11 @@
+﻿@model WebDiemDanhRFID.Models.Lop
+@{
+    ViewData["Title"] = "Thêm lớp";
+    ViewData["LaSua"] = false;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lớp</a></div><h1 class="h3">Thêm lớp</h1></div></div>
+<form asp-action="Create" class="panel form-panel">
+    <div class="panel-body"><partial name="_Form" /></div>
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm">Thêm</button></div>
+</form>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

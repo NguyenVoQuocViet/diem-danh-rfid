@@ -1,0 +1,61 @@
+@model WebDiemDanhRFID.Models.SinhVien
+@using WebDiemDanhRFID.Services
+@{
+    var laSua = ViewData["LaSua"] is true;
+    var theLa = ViewData["TheLa"] as List<TheLa> ?? new();
+}
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="row g-3">
+    <div class="col-sm-5 field">
+        <label asp-for="MSSV" class="form-label"></label>
+        <input asp-for="MSSV" class="form-control mono" readonly="@laSua" placeholder="vd. 66130419" />
+        <span asp-validation-for="MSSV" class="text-danger"></span>
+    </div>
+    <div class="col-sm-7 field">
+        <label asp-for="HoTen" class="form-label"></label>
+        <input asp-for="HoTen" class="form-control" />
+        <span asp-validation-for="HoTen" class="text-danger"></span>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-sm-5 field">
+        <label asp-for="MaLop" class="form-label"></label>
+        <select asp-for="MaLop" class="form-select" asp-items="ViewBag.MaLop"><option value="">— Chưa xếp lớp —</option></select>
+        <span asp-validation-for="MaLop" class="text-danger"></span>
+    </div>
+    <div class="col-sm-7 field">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="UidThe" class="form-label"></label>
+    <div class="d-flex gap-2">
+        <input asp-for="UidThe" class="form-control mono" placeholder="vd. A1B2C3D4 — để trống nếu chưa có thẻ" autocomplete="off" />
+        <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" onclick="document.getElementById('UidThe').value=''">Bỏ thẻ</button>
+    </div>
+    <span asp-validation-for="UidThe" class="text-danger"></span>
+    <div class="hint">Mã HEX in hoa giống chuỗi ESP32 gửi lên. Mỗi thẻ chỉ gán cho một sinh viên.</div>
+</div>
+<div class="field">
+    <div class="d-flex align-items-center justify-content-between">
+        <span class="form-label mb-0">Thẻ vừa chạm (chưa gán)</span>
+        <a href="" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+    </div>
+    @if (theLa.Count == 0)
+    {
+        <div class="hint">Cho sinh viên chạm thẻ vào một đầu đọc bất kỳ, rồi bấm “Làm mới”. Thẻ chưa gán sẽ hiện ở đây để chọn.</div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2 mt-1">
+            @foreach (var t in theLa)
+            {
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('UidThe').value='@t.Uid'" title="Chạm tại @t.MaTB (@t.Phong)">
+                    <span class="mono">@t.Uid</span> <span class="text-secondary small">· @t.ThoiGian.ToString("HH:mm:ss") · @t.MaTB</span>
+                </button>
+            }
+        </div>
+    }
+</div>

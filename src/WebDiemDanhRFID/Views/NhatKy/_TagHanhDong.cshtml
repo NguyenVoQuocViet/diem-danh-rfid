@@ -1,0 +1,15 @@
+@* Nhãn hành động của một log (dùng ở danh sách và chi tiết) *@
+@using WebDiemDanhRFID.Dtos
+@using WebDiemDanhRFID.Models
+@model Log
+@if (Model.LoaiLog == LoaiLog.QuetThe)
+{
+    <span class="tag @KetQuaDiemDanh.LopTag(Model.HanhDong)">@KetQuaDiemDanh.MoTa(Model.HanhDong)</span>
+}
+else
+{
+    string lop = "tag-mute";
+    if (Model.HanhDong == HanhDongDiemDanh.Mo) lop = "tag-live";
+    if (Model.HanhDong == HanhDongDiemDanh.CaiGio) lop = "tag-warn";
+    <span class="tag @lop">@HanhDongDiemDanh.MoTa(Model.HanhDong)</span>
+}

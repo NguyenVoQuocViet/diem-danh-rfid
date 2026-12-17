@@ -1,0 +1,78 @@
+﻿@model List<WebDiemDanhRFID.Models.SinhVien>
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    var maLHP = ViewData["ChonMaLHP"] as string;
+    var ngay = (DateOnly)ViewData["NgayDangKy"]!;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" asp-route-maLHP="@maLHP" class="text-reset text-decoration-none">← Đăng ký học phần</a></div><h1 class="h3">Đăng ký sinh viên vào lớp học phần</h1></div></div>
+
+@* Bước 1: chọn lớp học phần (và lọc theo lớp) *@
+<form method="get" class="panel form-panel mb-3" style="max-width: 760px">
+    <div class="panel-body">
+        <div class="row g-3">
+            <div class="col-sm-8 field">
+                <label class="form-label" for="chonLHP">Lớp học phần</label>
+                <select id="chonLHP" name="maLHP" class="form-select" asp-items="ViewBag.MaLHP" onchange="this.form.submit()"><option value="">— Chọn lớp học phần —</option></select>
+            </div>
+            <div class="col-sm-4 field">
+                <label class="form-label" for="chonLop">Lọc lớp</label>
+                <select id="chonLop" name="maLop" class="form-select" asp-items="ViewBag.MaLop" onchange="this.form.submit()"><option value="">Tất cả</option></select>
+            </div>
+        </div>
+    </div>
+</form>
+
+@* Bước 2: tick sinh viên chưa đăng ký lớp đó *@
+@if (!string.IsNullOrEmpty(maLHP))
+{
+    <form asp-action="Create" method="post" class="panel form-panel" style="max-width: 760px">
+        <input type="hidden" name="maLHP" value="@maLHP" />
+        <div class="panel-head">
+            <span class="fw-semibold">Sinh viên chưa đăng ký <span class="mono">@maLHP</span></span>
+            @if (Model.Count > 0)
+            {
+                <label class="form-check m-0 small"><input type="checkbox" class="form-check-input" id="chonTatCa" /> Chọn tất cả (@Model.Count)</label>
+            }
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="empty">Tất cả sinh viên phù hợp đã đăng ký lớp này.</div>
+        }
+        else
+        {
+            <ul class="list-unstyled m-0" style="max-height: 420px; overflow-y: auto">
+                @foreach (var sv in Model)
+                {
+                    <li class="border-bottom">
+                        <label class="d-flex align-items-center gap-3 px-3 py-2 m-0" style="cursor: pointer">
+                            <input type="checkbox" class="form-check-input m-0 chon-sv" name="mssv" value="@sv.MSSV" />
+                            <span class="mono text-secondary" style="min-width: 80px">@sv.MSSV</span>
+                            <span>@sv.HoTen</span>
+                            <span class="mono small text-secondary ms-auto">@sv.MaLop</span>
+                        </label>
+                    </li>
+                }
+            </ul>
+            <div class="panel-foot align-items-end">
+                <div class="me-auto">
+                    <label class="form-label" for="ngayDangKy">Ngày đăng ký</label>
+                    <input id="ngayDangKy" type="date" name="ngayDangKy" class="form-control form-control-sm" value="@ngay.ToString("yyyy-MM-dd")" />
+                </div>
+                <a asp-action="Index" asp-route-maLHP="@maLHP" class="btn btn-outline-secondary btn-sm">Hủy</a>
+                <button type="submit" class="btn btn-primary btn-sm">Đăng ký <span id="soChon">0</span> sinh viên</button>
+            </div>
+        }
+    </form>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const tatCa = document.getElementById("chonTatCa");
+            const hop = () => [...document.querySelectorAll(".chon-sv")];
+            const dem = () => { const el = document.getElementById("soChon"); if (el) el.textContent = hop().filter(x => x.checked).length; };
+            if (tatCa) tatCa.addEventListener("change", () => { hop().forEach(x => x.checked = tatCa.checked); dem(); });
+            hop().forEach(x => x.addEventListener("change", dem));
+        })();
+    </script>
+}

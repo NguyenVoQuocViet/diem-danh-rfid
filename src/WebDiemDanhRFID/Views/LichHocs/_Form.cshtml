@@ -1,0 +1,33 @@
+@model WebDiemDanhRFID.Models.LichHoc
+@{ var dsPhong = ViewData["DsPhong"] as List<string> ?? new(); }
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<input type="hidden" asp-for="MaLich" />
+<div class="field">
+    <label asp-for="MaLHP" class="form-label"></label>
+    <select asp-for="MaLHP" class="form-select" asp-items="ViewBag.MaLHP"><option value="">— Chọn lớp học phần —</option></select>
+    <span asp-validation-for="MaLHP" class="text-danger"></span>
+</div>
+<div class="row g-3">
+    <div class="col-sm-4 field">
+        <label asp-for="Thu" class="form-label"></label>
+        <select asp-for="Thu" class="form-select" asp-items="ViewBag.Thu"></select>
+        <span asp-validation-for="Thu" class="text-danger"></span>
+    </div>
+    <div class="col-sm-4 field">
+        <label asp-for="TietBatDau" class="form-label"></label>
+        <select asp-for="TietBatDau" class="form-select" asp-items="ViewBag.TietBatDau"></select>
+        <span asp-validation-for="TietBatDau" class="text-danger"></span>
+    </div>
+    <div class="col-sm-4 field">
+        <label asp-for="TietKetThuc" class="form-label"></label>
+        <select asp-for="TietKetThuc" class="form-select" asp-items="ViewBag.TietKetThuc"></select>
+        <span asp-validation-for="TietKetThuc" class="text-danger"></span>
+    </div>
+</div>
+<div class="field">
+    <label asp-for="Phong" class="form-label"></label>
+    <input asp-for="Phong" class="form-control mono" style="max-width: 240px" list="dsPhong" placeholder="vd. G3.103" autocomplete="off" />
+    <datalist id="dsPhong">@foreach (var p in dsPhong) { <option value="@p"></option> }</datalist>
+    <span asp-validation-for="Phong" class="text-danger"></span>
+    <div class="hint">Phải trùng phòng của đầu đọc thẻ (Quản lý → Đầu đọc thẻ) thì mới điểm danh được.</div>
+</div>

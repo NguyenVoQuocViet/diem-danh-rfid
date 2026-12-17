@@ -1,0 +1,15 @@
+@model WebDiemDanhRFID.Models.ThietBi
+@{
+    ViewData["Title"] = "Xóa thiết bị";
+    var soLuot = (int)ViewData["SoLuotCham"]!;
+}
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Đầu đọc thẻ</a></div><h1 class="h3">Xóa thiết bị?</h1></div></div>
+<form asp-action="Delete" class="panel form-panel">
+    <input type="hidden" asp-for="MaTB" />
+    <dl class="kv">
+        <dt>Mã thiết bị</dt><dd class="mono">@Model.MaTB</dd>
+        <dt>Phòng</dt><dd class="mono">@(Model.Phong ?? "—")</dd>
+    </dl>
+    @if (soLuot > 0) { <div class="notice notice-err m-3">Không thể xóa: thiết bị đã ghi nhận @soLuot lượt điểm danh. Hãy sửa và tắt “Đang hoạt động” thay vì xóa.</div> }
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm" disabled="@(soLuot > 0)">Xóa</button></div>
+</form>

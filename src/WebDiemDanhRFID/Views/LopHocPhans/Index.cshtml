@@ -1,0 +1,38 @@
+﻿@model IEnumerable<WebDiemDanhRFID.Models.LopHocPhan>
+@{ ViewData["Title"] = "Lớp học phần"; }
+<div class="page-head">
+    <div><h1 class="h3">Lớp học phần</h1></div>
+    <a class="btn btn-primary btn-sm" asp-action="Create">Thêm lớp học phần</a>
+</div>
+<div class="panel">
+    @if (!Model.Any()) { <div class="empty">Chưa có lớp học phần nào.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Mã lớp HP</th><th>Học phần</th><th>Nhóm</th><th>Giảng viên</th><th class="text-end">Lịch / tuần</th><th class="text-end">Sĩ số</th><th class="text-end">Ngưỡng vắng</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="mono">@item.MaLHP</td>
+                            <td>@item.HocPhan.TenHP</td>
+                            <td class="mono">@(item.Nhom ?? "—")</td>
+                            <td>@(item.GiangVien?.HoTen ?? "—")</td>
+                            <td class="mono text-end">@item.LichHocs.Count</td>
+                            <td class="mono text-end">@item.DangKyHocPhans.Count</td>
+                            <td class="mono text-end">@item.NguongVangToiDa</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@item.MaLHP">Chi tiết</a>
+                                    <a asp-action="Edit" asp-route-id="@item.MaLHP">Sửa</a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaLHP" class="danger">Xóa</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

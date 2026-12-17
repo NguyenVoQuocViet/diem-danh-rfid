@@ -1,0 +1,30 @@
+﻿@model WebDiemDanhRFID.Dtos.DoiMatKhauDto
+@{ ViewData["Title"] = "Đổi mật khẩu"; }
+<div class="page-head"><div><h1 class="h3">Đổi mật khẩu</h1></div></div>
+@if (User.HasClaim(WebDiemDanhRFID.Services.TaiKhoanService.ClaimPhaiDoiMatKhau, "1"))
+{
+    <div class="notice notice-err" style="max-width: 560px"><span>Bạn đang dùng mật khẩu mặc định. Hãy đổi mật khẩu để tiếp tục sử dụng hệ thống.</span></div>
+}
+<form asp-action="DoiMatKhau" method="post" class="panel form-panel">
+    <div class="panel-body">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <div class="field">
+            <label asp-for="MatKhauCu" class="form-label"></label>
+            <input asp-for="MatKhauCu" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="MatKhauCu" class="text-danger"></span>
+        </div>
+        <div class="field">
+            <label asp-for="MatKhauMoi" class="form-label"></label>
+            <input asp-for="MatKhauMoi" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="MatKhauMoi" class="text-danger"></span>
+            <div class="hint">Ít nhất @WebDiemDanhRFID.Dtos.QuyTacMatKhau.DoDaiToiThieu ký tự, không trùng mã đăng nhập hay mật khẩu mặc định. Đổi xong, các thiết bị khác đang đăng nhập tài khoản này sẽ bị đăng xuất.</div>
+        </div>
+        <div class="field">
+            <label asp-for="XacNhan" class="form-label"></label>
+            <input asp-for="XacNhan" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="XacNhan" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="panel-foot"><button type="submit" class="btn btn-primary btn-sm">Đổi mật khẩu</button></div>
+</form>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

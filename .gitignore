@@ -35,3 +35,10 @@ Thumbs.db
 
 # ---- docs ----
 docs/
+
+# Firmware ESP32
+firmware/**/secrets.h
+
+# SQL Server
+*.mdf
+*.ldf

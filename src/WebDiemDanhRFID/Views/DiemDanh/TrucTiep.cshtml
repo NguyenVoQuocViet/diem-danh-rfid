@@ -1,0 +1,129 @@
+@model WebDiemDanhRFID.Dtos.ChiTietBuoiDto
+@using WebDiemDanhRFID.Models
+@{
+    ViewData["Title"] = $"Điểm danh · {Model.TenHP}";
+    var dangMo = Model.TrangThai == TrangThaiBuoiHoc.DangMo;
+    var quayLai = Context.Request.Path.ToString();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/diem-danh.css" asp-append-version="true" />
+}
+
+<div id="trangDiemDanh" data-ma-buoi="@Model.MaBuoiHoc" data-dang-mo="@(dangMo ? "1" : "0")">
+
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+        <div>
+            <div class="label">
+                <a asp-controller="BuoiHoc" asp-action="Index" asp-route-ngay="@Model.Ngay.ToString("yyyy-MM-dd")" class="text-reset text-decoration-none">← Lịch dạy</a>
+                &nbsp;/&nbsp; Buổi #@Model.MaBuoiHoc · @Model.MaLHP@(Model.Nhom != null ? " · Nhóm " + Model.Nhom : "")
+            </div>
+            <h1 class="h3 mb-0">@Model.TenHP</h1>
+            <div class="session-meta">
+                <div class="item"><span class="label">Phòng</span><span class="value mono">@(Model.Phong ?? "—")</span></div>
+                <div class="item"><span class="label">Ngày</span><span class="value mono">@Model.Ngay.ToString("dd/MM/yyyy")</span></div>
+                <div class="item"><span class="label">Giờ học</span><span class="value mono">@Model.TietHoc</span></div>
+                <div class="item"><span class="label">Mở điểm danh</span><span class="value mono">@(Model.NgayMo?.ToString("HH:mm:ss") ?? "—")</span></div>
+                <div class="item"><span class="label">Mốc đi muộn</span><span class="value mono">@Model.MocDiMuonPhut phút</span></div>
+                <div class="item"><span class="label">Giảng viên</span><span class="value">@(Model.GiangVien ?? "—")</span></div>
+            </div>
+        </div>
+
+        @if (dangMo)
+        {
+            <span class="live label" id="trangThaiKetNoi" data-state="connecting"><span class="dot"></span><span class="text">Đang kết nối…</span></span>
+        }
+        else
+        {
+            <span class="live label" data-state="closed"><span class="dot"></span>@(Model.TrangThai == TrangThaiBuoiHoc.DaDong ? "Đã đóng" : "Chưa mở")</span>
+        }
+    </div>
+
+    @if (Model.TrangThai != TrangThaiBuoiHoc.DaDong)
+    {
+        <div class="panel d-flex flex-wrap align-items-end justify-content-between gap-3 p-3 mb-3">
+            <form asp-controller="BuoiHoc" asp-action="CaiGio" method="post" class="d-flex flex-wrap align-items-end gap-2 m-0">
+                <input type="hidden" name="maBuoiHoc" value="@Model.MaBuoiHoc" />
+                <input type="hidden" name="quayLai" value="@quayLai" />
+                <div>
+                    <label class="form-label" for="gioMo">Tính giờ từ</label>
+                    <input id="gioMo" type="time" name="gioMo" class="form-control form-control-sm" style="width: 130px"
+                           value="@(Model.NgayMo?.ToString("HH:mm") ?? "")" required />
+                </div>
+                <div>
+                    <label class="form-label" for="moc">Muộn sau (phút)</label>
+                    <input id="moc" type="number" name="mocDiMuonPhut" class="form-control form-control-sm" style="width: 90px"
+                           value="@Model.MocDiMuonPhut" min="0" max="@WebDiemDanhRFID.Services.DiemDanhService.MocDiMuonToiDa" required />
+                </div>
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Lưu giờ</button>
+                <span class="small text-secondary align-self-center">Đổi giờ sẽ phân loại lại có mặt / đi muộn cho các lượt đã chạm.</span>
+            </form>
+            @if (dangMo)
+            {
+                <button type="button" class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal" data-bs-target="#hopDong"
+                        data-ma-buoi="@Model.MaBuoiHoc" data-mo-ta="@Model.MaLHP · phòng @Model.Phong">
+                    Đóng điểm danh
+                </button>
+            }
+            else
+            {
+                <a class="btn btn-primary btn-sm" asp-controller="BuoiHoc" asp-action="Index" asp-route-ngay="@Model.Ngay.ToString("yyyy-MM-dd")">Mở điểm danh ở trang lịch dạy</a>
+            }
+        </div>
+    }
+
+    <div class="panel stats">
+        <div class="cell"><div class="label">Sĩ số</div><div class="big" id="soSiSo">@Model.SiSo</div></div>
+        <div class="cell is-accent"><div class="label">Có mặt</div><div class="big" id="soCoMat">0</div></div>
+        <div class="cell"><div class="label">Đi muộn</div><div class="big" id="soDiMuon">0</div></div>
+        <div class="cell"><div class="label">@(Model.TrangThai == TrangThaiBuoiHoc.DaDong ? "Vắng" : "Chưa chạm")</div><div class="big" id="soChuaCham">0</div></div>
+    </div>
+    <div class="progress-line" title="Tỉ lệ đã chạm thẻ"><span id="thanhTiLe"></span></div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="fw-semibold">Đã chạm thẻ</span>
+                    <span class="label">Mới nhất ở trên</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle" id="bangDaCham">
+                        <thead>
+                            <tr>
+                                <th>Giờ chạm</th>
+                                <th>MSSV</th>
+                                <th>Họ tên</th>
+                                <th>Trạng thái</th>
+                                <th>Thiết bị</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="empty" id="trongDaCham">Chưa có sinh viên nào chạm thẻ.</div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="fw-semibold">@(Model.TrangThai == TrangThaiBuoiHoc.DaDong ? "Vắng" : "Chưa chạm thẻ")</span>
+                    <span class="label" id="nhanChuaCham">0</span>
+                </div>
+                <ul class="list-chua-cham" id="dsChuaCham"></ul>
+                <div class="empty" id="trongChuaCham">Tất cả sinh viên đã chạm thẻ.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_HopDongDiemDanh" model="quayLai" />
+
+@* Dữ liệu ban đầu nhúng sẵn để vẽ trang ngay, không phải chờ gọi API *@
+<script type="application/json" id="duLieuBanDau">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)).Replace("</", "<\\/"))</script>
+
+@section Scripts {
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+    <script src="~/js/diem-danh-truc-tiep.js" asp-append-version="true"></script>
+}

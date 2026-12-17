@@ -1,0 +1,15 @@
+@* Hiện kết quả thao tác (TempData "ThanhCong" / "Loi") *@
+@if (TempData["ThanhCong"] is string ok)
+{
+    <div class="notice notice-ok" role="status">
+        <span>@ok</span>
+        <button type="button" class="btn-close" aria-label="Đóng" onclick="this.parentElement.remove()"></button>
+    </div>
+}
+@if (TempData["Loi"] is string loi)
+{
+    <div class="notice notice-err" role="alert">
+        <span>@loi</span>
+        <button type="button" class="btn-close" aria-label="Đóng" onclick="this.parentElement.remove()"></button>
+    </div>
+}

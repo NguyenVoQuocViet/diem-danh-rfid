@@ -1,0 +1,30 @@
+@model WebDiemDanhRFID.Models.SinhVien
+@{ ViewData["Title"] = Model.HoTen; }
+<div class="page-head">
+    <div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Sinh viên &amp; thẻ</a> / <span class="mono">@Model.MSSV</span></div><h1 class="h3">@Model.HoTen</h1></div>
+    <div class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.MSSV">Sửa / gán thẻ</a><a class="btn btn-outline-secondary btn-sm" asp-controller="DangKyHocPhans" asp-action="Index" asp-route-q="@Model.MSSV">Đăng ký học phần</a></div>
+</div>
+<div class="panel mb-3" style="max-width: 640px">
+    <dl class="kv">
+        <dt>MSSV</dt><dd class="mono">@Model.MSSV</dd>
+        <dt>Lớp</dt><dd class="mono">@(Model.MaLop ?? "—")@(Model.Lop?.Nganh != null ? " · " + Model.Lop.Nganh : "")</dd>
+        <dt>UID thẻ</dt><dd>@if (Model.UidThe != null) { <span class="mono">@Model.UidThe</span> } else { <span class="tag tag-warn">Chưa gán</span> }</dd>
+        <dt>Email</dt><dd>@(Model.Email ?? "—")</dd>
+    </dl>
+</div>
+<div class="panel">
+    <div class="panel-head"><span class="fw-semibold">Lớp học phần đã đăng ký</span><span class="label">@Model.DangKyHocPhans.Count</span></div>
+    @if (Model.DangKyHocPhans.Count == 0) { <div class="empty">Chưa đăng ký lớp học phần nào.</div> }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Mã lớp HP</th><th>Học phần</th><th>Ngày đăng ký</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.DangKyHocPhans.OrderBy(x => x.MaLHP))
+                {
+                    <tr><td class="mono"><a asp-controller="LopHocPhans" asp-action="Details" asp-route-id="@d.MaLHP">@d.MaLHP</a></td><td>@d.LopHocPhan.HocPhan.TenHP</td><td class="mono">@(d.NgayDangKy?.ToString("dd/MM/yyyy") ?? "—")</td></tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</div>

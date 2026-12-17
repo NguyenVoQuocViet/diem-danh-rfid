@@ -1,0 +1,35 @@
+﻿@model IEnumerable<WebDiemDanhRFID.Models.HocPhan>
+@{ ViewData["Title"] = "Học phần"; }
+<div class="page-head">
+    <div><h1 class="h3">Học phần</h1></div>
+    <a class="btn btn-primary btn-sm" asp-action="Create">Thêm học phần</a>
+</div>
+<div class="panel">
+    @if (!Model.Any()) { <div class="empty">Chưa có học phần nào.</div> }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>@Html.DisplayNameFor(m => m.MaHP)</th><th>@Html.DisplayNameFor(m => m.TenHP)</th><th class="text-end">@Html.DisplayNameFor(m => m.SoTinChi)</th><th class="text-end">Lớp học phần</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="mono">@item.MaHP</td>
+                            <td>@item.TenHP</td>
+                            <td class="mono text-end">@(item.SoTinChi?.ToString() ?? "—")</td>
+                            <td class="mono text-end">@item.LopHocPhans.Count</td>
+                            <td class="text-end">
+                                <span class="row-actions">
+                                    <a asp-action="Details" asp-route-id="@item.MaHP">Chi tiết</a>
+                                    <a asp-action="Edit" asp-route-id="@item.MaHP">Sửa</a>
+                                    <a asp-action="Delete" asp-route-id="@item.MaHP" class="danger">Xóa</a>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

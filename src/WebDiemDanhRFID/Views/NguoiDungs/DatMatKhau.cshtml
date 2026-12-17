@@ -1,0 +1,15 @@
+@model WebDiemDanhRFID.Models.NguoiDung
+@{ ViewData["Title"] = "Đặt lại mật khẩu"; }
+<div class="page-head"><div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Tài khoản</a></div><h1 class="h3">Đặt lại mật khẩu?</h1></div></div>
+<form asp-action="DatMatKhau" asp-route-id="@Model.MaND" method="post" class="panel form-panel">
+    <dl class="kv">
+        <dt>Mã đăng nhập</dt><dd class="mono">@Model.TenDangNhap</dd>
+        <dt>Họ tên</dt><dd>@(Model.HoTen ?? Model.SinhVien?.HoTen ?? "—")</dd>
+    </dl>
+    <p class="small text-secondary px-3">
+        Mật khẩu sẽ được đặt về mặc định: <span class="mono">@WebDiemDanhRFID.Services.TaiKhoanService.MatKhauMacDinh(Model)</span>
+        (@WebDiemDanhRFID.Services.TaiKhoanService.MoTaMatKhauMacDinh).
+        Tài khoản bị đăng xuất khỏi mọi thiết bị và phải đổi mật khẩu ở lần đăng nhập tiếp theo.
+    </p>
+    <div class="panel-foot"><a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hủy</a><button type="submit" class="btn btn-primary btn-sm">Đặt lại mật khẩu</button></div>
+</form>

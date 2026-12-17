@@ -1,0 +1,45 @@
+@model WebDiemDanhRFID.Dtos.DangNhapDto
+@{ ViewData["Title"] = "Đăng nhập"; }
+
+<div class="auth">
+    @* Cột trái: giới thiệu ngắn cách hệ thống hoạt động *@
+    <div class="auth-side">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-text">
+                <span class="brand-name">Điểm danh RFID</span>
+                <span class="brand-sub">Khoa CNTT · ĐH Nha Trang</span>
+            </span>
+        </div>
+        <h2>Quét thẻ để điểm danh</h2>
+        <div class="tap" aria-hidden="true"><div class="tap-reader"></div><div class="tap-card"></div></div>
+    </div>
+
+    @* Cột phải: form đăng nhập *@
+    <div class="auth-form">
+        <h1 class="h3">Đăng nhập</h1>
+        <p class="lead-sm">Dùng mã sinh viên hoặc mã giảng viên của bạn.</p>
+        <form asp-action="DangNhap" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div class="field">
+                <label asp-for="TenDangNhap" class="form-label"></label>
+                <input asp-for="TenDangNhap" class="form-control mono" autocomplete="username" autofocus />
+                <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+                <div class="hint">Sinh viên: MSSV · Giảng viên: MSGV</div>
+            </div>
+            <div class="field">
+                <label asp-for="MatKhau" class="form-label"></label>
+                <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="MatKhau" class="text-danger"></span>
+            </div>
+            <div class="form-check">
+                <input asp-for="GhiNho" class="form-check-input" />
+                <label asp-for="GhiNho" class="form-check-label"></label>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+        </form>
+        <p class="foot mb-0">Quên mật khẩu? Liên hệ quản lý khoa để được đặt lại.</p>
+    </div>
+</div>
+@section Scripts { @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); } }

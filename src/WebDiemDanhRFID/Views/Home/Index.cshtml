@@ -1,8 +1,175 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using WebDiemDanhRFID.Services
+@inject IThongKeService ThongKeService
+@inject IDiemDanhService DiemDanhService
+@{
+    ViewData["Title"] = "Tổng quan";
+    bool laGVHoacQL = User.IsInRole("GiangVien") || User.IsInRole("QuanLy");
+    bool daDangNhap = User.Identity?.IsAuthenticated == true;
+    var bayGio = GioVietNam.BayGio();
+
+    // Trang tổng quan chỉ ĐỌC số liệu qua các service sẵn có (không đổi nghiệp vụ)
+    var cacLop = new List<ThongKeLopHocPhan>();
+    var buoiDangMo = new List<WebDiemDanhRFID.Dtos.BuoiDangMoDto>();
+    var lichHomNay = new List<WebDiemDanhRFID.Dtos.LichDayTrongNgayDto>();
+    if (laGVHoacQL)
+    {
+        var nguoi = User.LayNguoiThucHien();
+        cacLop = await ThongKeService.LayThongKeCacLopAsync(nguoi);
+        buoiDangMo = await DiemDanhService.LayBuoiDangMoAsync(nguoi);
+        lichHomNay = (await DiemDanhService.LayLichDayTheoNgayAsync(nguoi, DateOnly.FromDateTime(bayGio))).LichTrongNgay;
+    }
+
+    int tongCoMat = 0, tongDiMuon = 0, tongVang = 0, soVuotNguong = 0, soBuoiDaDong = 0;
+    foreach (var l in cacLop)
+    {
+        tongCoMat += l.SoCoMat;
+        tongDiMuon += l.SoDiMuon;
+        tongVang += l.SoVang;
+        soVuotNguong += l.SoSinhVienVuotNguong;
+        soBuoiDaDong += l.SoBuoiDaDong;
+    }
+    int tongLuot = tongCoMat + tongDiMuon + tongVang;
+    int phanTram = tongLuot == 0 ? 100 : (int)Math.Round((tongCoMat + tongDiMuon) * 100.0 / tongLuot);
+
+    // Lời chào theo giờ
+    string loiChao = "Chào buổi tối";
+    if (bayGio.Hour < 11) loiChao = "Chào buổi sáng";
+    else if (bayGio.Hour < 13) loiChao = "Chào buổi trưa";
+    else if (bayGio.Hour < 18) loiChao = "Chào buổi chiều";
+
+    string[] tenThu = { "Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7" };
+    string homNay = tenThu[(int)bayGio.DayOfWeek] + ", " + bayGio.ToString("dd/MM/yyyy");
+    string mui = "<svg class='shortcut-arrow' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12h14M13 6l6 6-6 6'/></svg>";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (laGVHoacQL)
+{
+    <div class="hello">
+        <div>
+            <h1 class="h3 mt-1">@loiChao, @User.Identity!.Name</h1>
+            <p>Lịch dạy hôm nay, các buổi đang mở điểm danh và chuyên cần của @(User.IsInRole("QuanLy") ? "toàn khoa" : "các lớp bạn dạy").</p>
+        </div>
+        <a class="btn btn-primary" asp-controller="BuoiHoc" asp-action="Index">Mở điểm danh hôm nay</a>
+    </div>
+
+    <div class="panel stats">
+        <div><span class="label">Lớp học phần</span><div class="value">@cacLop.Count</div></div>
+        <div><span class="label">Buổi đã điểm danh</span><div class="value">@soBuoiDaDong</div></div>
+        <div class="is-accent"><span class="label">Chuyên cần chung</span><div class="value">@if (tongLuot == 0) { <text>—</text> } else { @phanTram<small>%</small> }</div></div>
+        <div><span class="label">SV vượt ngưỡng vắng</span><div class="value">@soVuotNguong</div></div>
+    </div>
+
+    <div class="shortcuts">
+        <a class="shortcut" asp-controller="DiemDanh" asp-action="Index">
+            <span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2" /><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14" /></svg></span>
+            <span><span class="shortcut-title">Điểm danh trực tiếp</span><span class="shortcut-desc">@buoiDangMo.Count buổi đang mở, cập nhật theo thời gian thực</span></span>
+            @Html.Raw(mui)
+        </a>
+        <a class="shortcut" asp-controller="BuoiHoc" asp-action="Index">
+            <span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
+            <span><span class="shortcut-title">Lịch dạy</span><span class="shortcut-desc">Tạo buổi, mở / đóng và cài giờ điểm danh</span></span>
+            @Html.Raw(mui)
+        </a>
+        <a class="shortcut" asp-controller="ThongKe" asp-action="Index">
+            <span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 16v-5M12 16V7M17 16v-3" /></svg></span>
+            <span><span class="shortcut-title">Thống kê &amp; báo cáo</span><span class="shortcut-desc">Biểu đồ chuyên cần, xuất Excel / PDF</span></span>
+            @Html.Raw(mui)
+        </a>
+    </div>
+
+    <div class="dash-grid">
+        <section class="panel" aria-labelledby="tieuDeLich">
+            <div class="panel-head">
+                <h2 id="tieuDeLich" class="fw-semibold">Lịch dạy hôm nay</h2>
+                <a class="label text-decoration-none" asp-controller="BuoiHoc" asp-action="Index">Xem tất cả</a>
+            </div>
+            @if (lichHomNay.Count == 0)
+            {
+                <div class="empty">Hôm nay không có lịch dạy.</div>
+            }
+            else
+            {
+                <ul class="rows">
+                    @foreach (var l in lichHomNay)
+                    {
+                        <li>
+                            <span class="time">@l.GioBatDau.ToString("HH:mm")–@l.GioKetThuc.ToString("HH:mm")</span>
+                            <span class="main">
+                                <span class="t">@l.TenHP</span>
+                                <span class="s">@l.MaLHP@(l.Nhom != null ? " · N" + l.Nhom : "") · @(l.Phong ?? "—") · @l.SiSo SV</span>
+                            </span>
+                            @if (l.TrangThai == TrangThaiBuoiHoc.DangMo)
+                            {
+                                <span class="tag tag-live">Đang mở</span>
+                            }
+                            else if (l.TrangThai == TrangThaiBuoiHoc.DaDong)
+                            {
+                                <span class="tag tag-mute">Đã đóng</span>
+                            }
+                            else
+                            {
+                                <span class="tag tag-mute">Chưa mở</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="panel" aria-labelledby="tieuDeDangMo">
+            <div class="panel-head">
+                <h2 id="tieuDeDangMo" class="fw-semibold">Đang mở điểm danh</h2>
+                <span class="label">@buoiDangMo.Count buổi</span>
+            </div>
+            @if (buoiDangMo.Count == 0)
+            {
+                <div class="empty">Chưa có buổi nào đang mở.</div>
+            }
+            else
+            {
+                <ul class="rows">
+                    @foreach (var b in buoiDangMo)
+                    {
+                        <li>
+                            <span class="main">
+                                <span class="t">@b.TenHP</span>
+                                <span class="s">Phòng @(b.Phong ?? "—") · mở @(b.NgayMo?.ToString("HH:mm dd/MM") ?? "—") · @b.DaCham/@b.SiSo đã chạm</span>
+                            </span>
+                            <a class="btn btn-outline-secondary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@b.MaBuoiHoc">Theo dõi</a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}
+else if (daDangNhap)
+{
+    <div class="hello">
+        <div>
+            <h1 class="h3 mt-1">@loiChao, @User.Identity!.Name</h1>
+            <p>Xem phần trăm chuyên cần từng lớp học phần, lịch sử các buổi và cảnh báo khi số buổi vắng gần chạm ngưỡng.</p>
+        </div>
+    </div>
+    <div class="shortcuts">
+        <a class="shortcut" asp-controller="ChuyenCan" asp-action="Index">
+            <span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg></span>
+            <span><span class="shortcut-title">Chuyên cần của tôi</span><span class="shortcut-desc">Theo từng lớp học phần</span></span>
+            @Html.Raw(mui)
+        </a>
+        <a class="shortcut" asp-controller="TaiKhoan" asp-action="DoiMatKhau">
+            <span class="shortcut-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3" /></svg></span>
+            <span><span class="shortcut-title">Đổi mật khẩu</span><span class="shortcut-desc">Bảo vệ tài khoản của bạn</span></span>
+            @Html.Raw(mui)
+        </a>
+    </div>
+}
+else
+{
+    <div class="state-page">
+        <div class="code">RFID</div>
+        <h1 class="h3">Hệ thống điểm danh RFID</h1>
+        <p>Sinh viên chạm thẻ vào đầu đọc đặt tại phòng học; kết quả được ghi nhận và hiển thị ngay cho giảng viên.</p>
+        <a class="btn btn-primary" asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
+    </div>
+}

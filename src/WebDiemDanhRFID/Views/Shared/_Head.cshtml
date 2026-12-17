@@ -1,0 +1,29 @@
+@* Phần <head> dùng chung (thẻ meta, font, CSS) — gọi từ _Layout *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Hệ thống điểm danh sinh viên bằng thẻ RFID — Khoa CNTT, ĐH Nha Trang" />
+<meta name="theme-color" content="#0073AA" />
+<script>
+    // Giao diện sáng/tối: ưu tiên lựa chọn đã lưu (nút trên topbar), nếu chưa chọn thì theo hệ thống.
+    // Chạy ngay trong <head> để trang không bị nháy màu khi tải.
+    (function () {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        var luu = null;
+        try { luu = localStorage.getItem("giaoDien"); } catch (e) { }
+        var ap = function (t) { document.documentElement.setAttribute("data-bs-theme", t); };
+        ap(luu === "dark" || luu === "light" ? luu : (mq.matches ? "dark" : "light"));
+        mq.addEventListener("change", function (e) {
+            var daChon = null;
+            try { daChon = localStorage.getItem("giaoDien"); } catch (x) { }
+            if (!daChon) ap(e.matches ? "dark" : "light");
+        });
+    })();
+</script>
+<title>Điểm danh RFID</title>
+<link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />

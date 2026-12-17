@@ -15,6 +15,10 @@
  *   OLED (I2C):   SDA=21, SCL=22
  *   Buzzer:       GPIO17
  *
+ * NHẬN DIỆN THIẾT BỊ (Cách A): mỗi board đặt DEVICE_ID riêng (= 1 phòng, khớp MaTB trong
+ *   bảng ThietBis). Lúc khởi động màn OLED hiện DEVICE_ID + MAC để biết board nào là phòng
+ *   nào; màn chờ cũng luôn hiện DEVICE_ID. Nhớ dán nhãn board cho khớp.
+ *
  * Lưu ý: GPIO12 (MISO) là chân strapping - khi khởi động đừng để nó bị kéo lên mức cao.
  *        OLED dùng font mặc định nên hiển thị chữ KHÔNG dấu để tránh lỗi font.
  */
@@ -29,10 +33,9 @@
 #include <ArduinoJson.h>
 
 // ===================== CẤU HÌNH (SỬA LẠI) =====================
-const char* WIFI_SSID  = "NhaTruyenThong";      // WiFi của bạn (Wokwi dùng Wokwi-GUEST)
-const char* WIFI_PASS  = "";                  // mật khẩu WiFi
+#include "secrets.h"   // WIFI_SSID, WIFI_PASS: file riêng, không commit (mẫu: secrets.example.h)
 const char* BACKEND_URL = "https://your-backend.example.com/api/attendance"; // URL công khai
-const char* DEVICE_ID   = "ESP_P304";         // mã thiết bị = phòng
+const char* DEVICE_ID   = "ESP_G3104";         // mã thiết bị = phòng (khớp MaTB trong SQL)
 // =============================================================
 
 // ---- Chân PN532 (software SPI) ----
@@ -67,7 +70,12 @@ void setup() {
   if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR)) {
     Serial.println("Khong tim thay OLED");
   }
-  showMessage("Khoi dong...", "");
+
+  // In thông tin nhận diện thiết bị + hiện lên OLED để biết board nào
+  Serial.println("Thiet bi : " + String(DEVICE_ID));
+  Serial.println("MAC      : " + WiFi.macAddress());
+  showBootInfo();
+  delay(2000);
 
   // PN532
   nfc.begin();
@@ -81,7 +89,7 @@ void setup() {
   Serial.println("PN532 san sang");
 
   // WiFi
-  showMessage("Ket noi WiFi...", "");
+  showMessage("Ket noi WiFi...", DEVICE_ID);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) {
@@ -89,10 +97,10 @@ void setup() {
   }
   if (WiFi.status() == WL_CONNECTED) {
     Serial.println("\nWiFi OK: " + WiFi.localIP().toString());
-    showMessage("San sang", "Quet the...");
+    showMessage("San sang", DEVICE_ID);
   } else {
     Serial.println("\nWiFi that bai");
-    showMessage("WiFi loi", "Thu lai...");
+    showMessage("WiFi loi", DEVICE_ID);
   }
 }
 
@@ -122,7 +130,7 @@ void loop() {
 
 void guiDiemDanh(const String& uid) {
   if (WiFi.status() != WL_CONNECTED) {
-    showMessage("Mat WiFi", "");
+    showMessage("Mat WiFi", DEVICE_ID);
     beep(3, 120, 120);
     return;
   }
@@ -161,22 +169,46 @@ void guiDiemDanh(const String& uid) {
       showMessage("The khong hop le", "");
       beep(3, 120, 120);               // 3 bip ngan: loi / the la
     }
+    delay(1500);
+    showMessage("San sang", DEVICE_ID); // về màn chờ, vẫn hiện phòng
   } else {
     Serial.println("Loi HTTP: " + String(code));
     showMessage("Loi ket noi", String(code));
     beep(3, 120, 120);
+    delay(1500);
+    showMessage("San sang", DEVICE_ID);
   }
   http.end();
 }
 
-// Còi active buzzer: kêu `count` lần, mỗi lần onMs bật, offMs tắt
+// Còi passive buzzer: kêu count lần
 void beep(int count, int onMs, int offMs) {
-  for (int i = 0; i < count; i++) {
-    digitalWrite(BUZZER, HIGH);
-    delay(onMs);
-    digitalWrite(BUZZER, LOW);
-    if (offMs > 0) delay(offMs);
-  }
+    for (int i = 0; i < count; i++) {
+        tone(BUZZER, 3000);
+        delay(onMs);
+
+        noTone(BUZZER);
+        if (offMs > 0) delay(offMs);
+    }
+}
+
+// Màn hình khởi động: hiện DEVICE_ID lớn + MAC để nhận diện board
+void showBootInfo() {
+  display.clearDisplay();
+  display.setTextColor(SSD1306_WHITE);
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.println("DIEM DANH RFID");
+  display.drawFastHLine(0, 11, OLED_W, SSD1306_WHITE);
+  display.setTextSize(2);
+  display.setCursor(0, 18);
+  display.println(DEVICE_ID);
+  display.setTextSize(1);
+  display.setCursor(0, 42);
+  display.println("MAC:");
+  display.setCursor(0, 53);
+  display.println(WiFi.macAddress());
+  display.display();
 }
 
 // Hiển thị 2 dòng lên OLED (dùng chữ KHONG DAU)

@@ -1,0 +1,152 @@
+@using WebDiemDanhRFID.Models
+@using WebDiemDanhRFID.Services
+@model WebDiemDanhRFID.Dtos.ThongKeChiTietDto
+@{
+    var lop = Model.Lop;
+    ViewData["Title"] = "Thống kê " + lop.MaLHP;
+
+    // Chiều cao cột biểu đồ tính theo buổi có nhiều lượt nhất (thường = sĩ số)
+    int caoNhat = 1;
+    foreach (var b in Model.BuoiHocs)
+    {
+        if (b.TongBuoi > caoNhat) caoNhat = b.TongBuoi;
+    }
+}
+
+<div class="page-head">
+    <div>
+        <div class="label mb-1">
+            <a asp-action="Index" class="text-reset">Thống kê</a> · <span class="mono">@lop.MaLHP</span>@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "") · @(lop.GiangVien ?? "—")
+        </div>
+        <h1 class="h3">@lop.TenHP</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" asp-action="XuatPdf" asp-route-maLHP="@lop.MaLHP">Xuất PDF</a>
+        <a class="btn btn-primary btn-sm" asp-action="XuatExcel" asp-route-maLHP="@lop.MaLHP">Xuất Excel</a>
+    </div>
+</div>
+
+<div class="panel stats">
+    <div><div class="label">Sĩ số</div><div class="value">@lop.SiSo</div></div>
+    <div><div class="label">Buổi đã đóng</div><div class="value">@lop.SoBuoiDaDong</div></div>
+    <div><div class="label">Chuyên cần TB</div><div class="value">@(lop.TongBuoi > 0 ? lop.PhanTramChuyenCan + "%" : "—")</div></div>
+    <div><div class="label">SV vượt ngưỡng</div><div class="value">@lop.SoSinhVienVuotNguong <small>/ ngưỡng @lop.NguongVangToiDa buổi</small></div></div>
+</div>
+
+@* Biểu đồ cột chồng theo buổi *@
+<div class="panel mb-4">
+    <div class="panel-head flex-wrap gap-2">
+        <span class="label">Điểm danh theo buổi</span>
+        <div class="legend">
+            <span><i class="seg-ok"></i>Có mặt</span>
+            <span><i class="seg-warn"></i>Đi muộn</span>
+            <span><i class="seg-err"></i>Vắng</span>
+        </div>
+    </div>
+    @if (Model.BuoiHocs.Count == 0)
+    {
+        <div class="empty">Lớp chưa có buổi nào được mở điểm danh.</div>
+    }
+    else
+    {
+        <div class="pt-3 pb-3">
+            <div class="cols">
+                @foreach (var b in Model.BuoiHocs)
+                {
+                    string moTa = b.Ngay.ToString("dd/MM/yyyy") + " · " + GioVietNam.TenThu(b.Thu) + " tiết " + b.TietBatDau + "–" + b.TietKetThuc
+                                  + (b.TrangThaiBuoi == TrangThaiBuoiHoc.DangMo ? " (đang mở)" : "")
+                                  + "\nCó mặt: " + b.SoCoMat + "\nĐi muộn: " + b.SoDiMuon + "\nVắng: " + b.SoVang;
+
+                    @* column-reverse: phần tử đầu nằm dưới cùng → có mặt ở đáy, vắng ở đỉnh *@
+                    <div class="col-bar" title="@moTa">
+                        @if (b.SoCoMat > 0) { <span class="seg-ok" style="height: @(b.SoCoMat * 100 / caoNhat)%"></span> }
+                        @if (b.SoDiMuon > 0) { <span class="seg-warn" style="height: @(b.SoDiMuon * 100 / caoNhat)%"></span> }
+                        @if (b.SoVang > 0) { <span class="seg-err" style="height: @(b.SoVang * 100 / caoNhat)%"></span> }
+                    </div>
+                }
+            </div>
+            <div class="col-labels">
+                @foreach (var b in Model.BuoiHocs)
+                {
+                    <span>@b.Ngay.ToString("dd/MM")</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@* Bảng sinh viên *@
+<div class="panel">
+    <div class="panel-head">
+        <span class="label">Chuyên cần từng sinh viên</span>
+        <span class="small text-secondary">Gộp mọi lịch học của lớp</span>
+    </div>
+    @if (Model.SinhViens.Count == 0)
+    {
+        <div class="empty">Chưa có sinh viên nào đăng ký lớp này.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>MSSV</th>
+                        <th>Họ tên</th>
+                        <th style="min-width: 170px">Chuyên cần</th>
+                        <th class="text-end">Có mặt</th>
+                        <th class="text-end">Đi muộn</th>
+                        <th class="text-end">Vắng</th>
+                        <th>Tình trạng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var sv in Model.SinhViens)
+                    {
+                        string mauThanh = "";
+                        if (sv.VuotNguong) mauThanh = "meter-err";
+                        else if (sv.SapVuotNguong) mauThanh = "meter-warn";
+
+                        <tr class="@(sv.VuotNguong ? "row-err" : "")">
+                            <td class="mono">@sv.MSSV</td>
+                            <td>
+                                <div>@sv.HoTen</div>
+                                <div class="small text-secondary">@sv.MaLop</div>
+                            </td>
+                            <td>
+                                @if (sv.TongBuoi == 0)
+                                {
+                                    <span class="small text-secondary">Chưa có buổi nào</span>
+                                }
+                                else
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="meter @mauThanh"><span style="width: @sv.PhanTramChuyenCan%"></span></div>
+                                        <span class="mono">@sv.PhanTramChuyenCan%</span>
+                                    </div>
+                                }
+                            </td>
+                            <td class="mono text-end">@sv.SoCoMat</td>
+                            <td class="mono text-end">@sv.SoDiMuon</td>
+                            <td class="mono text-end">@sv.SoVang</td>
+                            <td>
+                                @if (sv.VuotNguong)
+                                {
+                                    <span class="tag tag-err">Vượt ngưỡng vắng</span>
+                                }
+                                else if (sv.SapVuotNguong)
+                                {
+                                    <span class="tag tag-warn">Sắp chạm ngưỡng</span>
+                                }
+                                else
+                                {
+                                    <span class="tag tag-ok">Bình thường</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

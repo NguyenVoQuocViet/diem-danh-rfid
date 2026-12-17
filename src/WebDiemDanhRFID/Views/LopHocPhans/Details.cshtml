@@ -1,0 +1,61 @@
+@model WebDiemDanhRFID.Models.LopHocPhan
+@using WebDiemDanhRFID.Services
+@{ ViewData["Title"] = Model.MaLHP; }
+<div class="page-head">
+    <div><div class="label"><a asp-action="Index" class="text-reset text-decoration-none">← Lớp học phần</a> / <span class="mono">@Model.MaLHP</span></div><h1 class="h3">@Model.HocPhan.TenHP</h1></div>
+    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@Model.MaLHP">Sửa</a>
+</div>
+<div class="panel mb-3" style="max-width: 640px">
+    <dl class="kv">
+        <dt>Học phần</dt><dd><span class="mono">@Model.MaHP</span> · @Model.HocPhan.TenHP</dd>
+        <dt>Nhóm</dt><dd class="mono">@(Model.Nhom ?? "—")</dd>
+        <dt>Giảng viên</dt><dd>@(Model.GiangVien?.HoTen ?? "Chưa phân công")</dd>
+        <dt>Ngưỡng vắng</dt><dd class="mono">@Model.NguongVangToiDa buổi</dd>
+    </dl>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel">
+            <div class="panel-head">
+                <span class="fw-semibold">Lịch học</span>
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="LichHocs" asp-action="Create" asp-route-maLHP="@Model.MaLHP">Thêm lịch</a>
+            </div>
+            @if (Model.LichHocs.Count == 0) { <div class="empty">Chưa có lịch học. Lớp cần ít nhất một lịch để mở điểm danh.</div> }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th>Thứ</th><th>Tiết</th><th>Phòng</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model.LichHocs)
+                        {
+                            <tr>
+                                <td>@GioVietNam.TenThu(l.Thu)</td>
+                                <td class="mono">@l.TietBatDau–@l.TietKetThuc <span class="text-secondary small">(@l.TietBatDauNav.GioBatDau.ToString("HH:mm")–@l.TietKetThucNav.GioKetThuc.ToString("HH:mm"))</span></td>
+                                <td class="mono">@(l.Phong ?? "—")</td>
+                                <td class="text-end"><span class="row-actions"><a asp-controller="LichHocs" asp-action="Edit" asp-route-id="@l.MaLich">Sửa</a></span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table></div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel">
+            <div class="panel-head">
+                <span class="fw-semibold">Sinh viên đăng ký <span class="label ms-1">@Model.DangKyHocPhans.Count</span></span>
+                <a class="btn btn-outline-secondary btn-sm" asp-controller="DangKyHocPhans" asp-action="Create" asp-route-maLHP="@Model.MaLHP">Đăng ký thêm</a>
+            </div>
+            @if (Model.DangKyHocPhans.Count == 0) { <div class="empty">Chưa có sinh viên đăng ký.</div> }
+            else
+            {
+                <ul class="list-unstyled m-0">
+                    @foreach (var d in Model.DangKyHocPhans)
+                    {
+                        <li class="d-flex gap-3 px-3 py-2 border-top small"><span class="mono text-secondary">@d.MSSV</span><span>@d.SinhVien.HoTen</span></li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

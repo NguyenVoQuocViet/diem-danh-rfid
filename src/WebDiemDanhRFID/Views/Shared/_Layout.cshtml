@@ -1,47 +1,189 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    bool daDangNhap = User.Identity?.IsAuthenticated == true;
+    bool laSinhVien = User.IsInRole("SinhVien");
+    bool laGiangVien = User.IsInRole("GiangVien");
+    bool laQuanLy = User.IsInRole("QuanLy");
+
+    string tenVaiTro = "Sinh viên";
+    if (laQuanLy) tenVaiTro = "Quản lý";
+    else if (laGiangVien) tenVaiTro = "Giảng viên";
+
+    string tenNguoiDung = User.Identity?.Name ?? "";
+    string chuDau = tenNguoiDung.Length > 0 ? tenNguoiDung.Substring(0, 1).ToUpper() : "?";
+
+    // Nét vẽ icon (bộ Lucide, nét 1.5px) — mỗi mục menu một icon
+    var icon = new Dictionary<string, string>
+    {
+        ["tong-quan"] = "<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>",
+        ["lich"] = "<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18'/>",
+        ["truc-tiep"] = "<circle cx='12' cy='12' r='2'/><path d='M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14'/>",
+        ["thong-ke"] = "<path d='M3 3v18h18'/><path d='M7 16v-5M12 16V7M17 16v-3'/>",
+        ["chuyen-can"] = "<circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/>",
+        ["lop"] = "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75'/>",
+        ["sinh-vien"] = "<rect x='2' y='5' width='20' height='14' rx='2'/><circle cx='8' cy='12' r='2'/><path d='M14 10h4M14 14h4'/>",
+        ["hoc-phan"] = "<path d='M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z'/><path d='M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z'/>",
+        ["lop-hoc-phan"] = "<path d='m12 2 10 5-10 5L2 7z'/><path d='m2 17 10 5 10-5M2 12l10 5 10-5'/>",
+        ["lich-hoc"] = "<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+        ["dang-ky"] = "<rect x='8' y='2' width='8' height='4' rx='1'/><path d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h6'/>",
+        ["thiet-bi"] = "<rect x='4' y='4' width='16' height='16' rx='2'/><rect x='9' y='9' width='6' height='6'/><path d='M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2'/>",
+        ["tai-khoan"] = "<circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/>",
+        ["nhat-ky"] = "<path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/>",
+        ["mat-khau"] = "<circle cx='7.5' cy='15.5' r='5.5'/><path d='m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3'/>",
+        ["dang-xuat"] = "<path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/>",
+    };
+
+    // Tên nhóm hiện trên topbar, phía trước tiêu đề trang
+    string nhom = "Điểm danh RFID";
+    if (new[] { "Lops", "SinhViens", "HocPhans", "LopHocPhans", "LichHocs", "DangKyHocPhans", "ThietBis" }.Contains(ctrl)) nhom = "Dữ liệu";
+    else if (ctrl == "NguoiDungs" || ctrl == "NhatKy") nhom = "Hệ thống";
+    else if (ctrl == "ThongKe") nhom = "Báo cáo";
+    else if (ctrl == "BuoiHoc" || ctrl == "DiemDanh" || ctrl == "ChuyenCan") nhom = "Điểm danh";
+    else if (ctrl == "TaiKhoan") nhom = "Tài khoản";
+
+    // Vẽ một mục menu bên trái
+    void MucMenu(string controller, string action, string ten, string tenIcon)
+    {
+        bool dangChon = ctrl == controller;
+        <a class="side-link" href="@Url.Action(action, controller)" aria-current="@(dangChon ? "page" : null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(icon[tenIcon])</svg>
+            <span>@ten</span>
+        </a>
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - WebDiemDanhRFID</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/WebDiemDanhRFID.styles.css" asp-append-version="true" />
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">WebDiemDanhRFID</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<body class="@(daDangNhap ? "has-sidebar" : "no-sidebar")">
+    <a class="skip-link" href="#noi-dung">Bỏ qua menu, tới nội dung</a>
+
+    <div class="app">
+        @if (daDangNhap)
+        {
+            <aside class="sidebar" id="sidebar" aria-label="Menu chính">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true"></span>
+                    <span class="brand-text">
+                        <span class="brand-name">Điểm danh RFID</span>
+                        <span class="brand-sub">Khoa CNTT · ĐH Nha Trang</span>
+                    </span>
+                </a>
+
+                <nav class="side-nav">
+                    @if (laSinhVien)
+                    {
+                        <div class="side-group">
+                            @{ MucMenu("ChuyenCan", "Index", "Chuyên cần của tôi", "chuyen-can"); }
+                        </div>
+                    }
+                    @if (laGiangVien || laQuanLy)
+                    {
+                        <div class="side-group">
+                            @{ MucMenu("Home", "Index", "Tổng quan", "tong-quan"); }
+                        </div>
+                        <div class="side-group">
+                            <div class="side-label">Điểm danh</div>
+                            @{ MucMenu("BuoiHoc", "Index", "Lịch dạy & mở điểm danh", "lich"); }
+                            @{ MucMenu("DiemDanh", "Index", "Điểm danh trực tiếp", "truc-tiep"); }
+                            @{ MucMenu("ThongKe", "Index", "Thống kê & báo cáo", "thong-ke"); }
+                        </div>
+                    }
+                    @if (laQuanLy)
+                    {
+                        <div class="side-group">
+                            <div class="side-label">Dữ liệu</div>
+                            @{ MucMenu("Lops", "Index", "Lớp", "lop"); }
+                            @{ MucMenu("SinhViens", "Index", "Sinh viên & thẻ", "sinh-vien"); }
+                            @{ MucMenu("HocPhans", "Index", "Học phần", "hoc-phan"); }
+                            @{ MucMenu("LopHocPhans", "Index", "Lớp học phần", "lop-hoc-phan"); }
+                            @{ MucMenu("LichHocs", "Index", "Lịch học", "lich-hoc"); }
+                            @{ MucMenu("DangKyHocPhans", "Index", "Đăng ký học phần", "dang-ky"); }
+                            @{ MucMenu("ThietBis", "Index", "Đầu đọc thẻ", "thiet-bi"); }
+                        </div>
+                        <div class="side-group">
+                            <div class="side-label">Hệ thống</div>
+                            @{ MucMenu("NguoiDungs", "Index", "Tài khoản & phân quyền", "tai-khoan"); }
+                            @{ MucMenu("NhatKy", "Index", "Nhật ký hệ thống", "nhat-ky"); }
+                        </div>
+                    }
+                </nav>
+
+                <div class="side-foot">
+                    <div class="side-user">
+                        <span class="avatar" aria-hidden="true">@chuDau</span>
+                        <span class="side-user-text">
+                            <span class="side-user-name">@tenNguoiDung</span>
+                            <span class="side-user-role">@tenVaiTro</span>
+                        </span>
+                    </div>
+                    <a class="side-link" asp-controller="TaiKhoan" asp-action="DoiMatKhau" aria-current="@(ctrl == "TaiKhoan" ? "page" : null)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(icon["mat-khau"])</svg>
+                        <span>Đổi mật khẩu</span>
+                    </a>
+                    <form asp-controller="TaiKhoan" asp-action="DangXuat" method="post" class="m-0">
+                        <button type="submit" class="side-link">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(icon["dang-xuat"])</svg>
+                            <span>Đăng xuất</span>
+                        </button>
+                    </form>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+            </aside>
+            <div class="sidebar-backdrop" data-dong-menu hidden></div>
+        }
+
+        <div class="app-main">
+            <header class="topbar">
+                @if (daDangNhap)
+                {
+                    <button type="button" class="icon-btn menu-btn" data-mo-menu aria-controls="sidebar" aria-expanded="false" aria-label="Mở menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    </button>
+                }
+                else
+                {
+                    <a class="brand brand-compact" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Điểm danh RFID</span></a>
+                }
+                <nav class="crumb" aria-label="Đường dẫn">
+                    <a class="crumb-home" asp-controller="Home" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+                        <span>Trang chủ</span>
+                    </a>
+                    @if (nhom != "Điểm danh RFID")
+                    {
+                        <span class="crumb-sep" aria-hidden="true">›</span>
+                        <span class="crumb-group">@nhom</span>
+                    }
+                    <span class="crumb-sep" aria-hidden="true">›</span>
+                    <span class="crumb-title" aria-current="page">@ViewData["Title"]</span>
+                </nav>
+                <div class="topbar-right">
+                    <span class="clock mono" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                        <span data-dong-ho></span>
+                    </span>
+                    <partial name="_NutGiaoDien" />
+                    @if (!daDangNhap && ViewContext.RouteData.Values["action"]?.ToString() != "DangNhap")
+                    {
+                        <a class="btn btn-outline-secondary btn-sm" asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
+                    }
+                </div>
+            </header>
+
+            <main id="noi-dung" class="content" tabindex="-1">
+                <partial name="_ThongBao" />
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>© 2026 Hệ thống điểm danh RFID</span>
+                <span>Khoa Công nghệ Thông tin · Trường Đại học Nha Trang</span>
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - WebDiemDanhRFID - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,0 +1,30 @@
+@* Thanh phân trang dùng chung. Model: (trang hiện tại, số trang). Giữ nguyên các tham số lọc trên URL. *@
+@model (int Trang, int SoTrang)
+@if (Model.SoTrang > 1)
+{
+    // Tạo link sang trang khác: chép query string hiện tại, chỉ thay "trang"
+    string LinkTrang(int trang)
+    {
+        var thamSo = new Dictionary<string, string?>();
+        foreach (var q in Context.Request.Query)
+        {
+            if (q.Key != "trang") thamSo[q.Key] = q.Value.ToString();
+        }
+        thamSo["trang"] = trang.ToString();
+        return Context.Request.Path + Microsoft.AspNetCore.Http.QueryString.Create(thamSo).ToString();
+    }
+
+    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-top small">
+        <span class="mono text-secondary">Trang @Model.Trang / @Model.SoTrang</span>
+        <div class="d-flex gap-2">
+            @if (Model.Trang > 1)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@LinkTrang(Model.Trang - 1)">← Trước</a>
+            }
+            @if (Model.Trang < Model.SoTrang)
+            {
+                <a class="btn btn-outline-secondary btn-sm" href="@LinkTrang(Model.Trang + 1)">Sau →</a>
+            }
+        </div>
+    </div>
+}
