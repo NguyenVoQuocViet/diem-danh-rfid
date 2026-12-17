@@ -54,7 +54,7 @@ Adafruit_PN532 nfc(PN532_SCK, PN532_MISO, PN532_MOSI, PN532_SS);
 Adafruit_SSD1306 display(OLED_W, OLED_H, &Wire, -1);
 
 // ---- Buzzer ----
-#define BUZZER 17
+#define BUZZER 27
 
 // ---- Chống đọc lặp ----
 String lastUid = "";
