@@ -16,7 +16,7 @@
 //  CẤU HÌNH   
 #include "secrets.h"
 
-const char* BACKEND_URL = "https://your-backend.example.com/api/attendance";
+const char BACKEND_URL[] PROGMEM = "http://ntu-attendrfid-g3bgg5h8fyath9ba.eastasia-01.azurewebsites.net/api/attendance";
 const char* DEVICE_ID   = "ESP_G3104";
 //     ==========
 
@@ -152,20 +152,9 @@ void guiDiemDanh(const String& uid) {
     return;
   }
 
-  // Khởi tạo kết nối HTTP hoặc HTTPS
-  WiFiClientSecure clientHttps;
-  clientHttps.setInsecure();
-
-  WiFiClient clientHttp;
   HTTPClient http;
-
-  http.setTimeout(10000);
-
-  if (String(BACKEND_URL).startsWith("https")) {
-    http.begin(clientHttps, BACKEND_URL);
-  } else {
-    http.begin(clientHttp, BACKEND_URL);
-  }
+  http.setTimeout(5000);
+  http.begin(BACKEND_URL);
 
   http.addHeader("Content-Type", "application/json");
 
@@ -210,7 +199,7 @@ void guiDiemDanh(const String& uid) {
       beep(3, 120, 120);
 
     } else {
-      showMessage("The khong hop le", "");
+      showMessage("Khong hop le", "");
       beep(3, 120, 120);
     }
 

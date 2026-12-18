@@ -35,5 +35,8 @@ namespace WebDiemDanhRFID.Services
 
         // Đóng điểm danh và đánh Vắng cho SV đã đăng ký mà chưa chạm.
         Task<KetQuaThaoTac> DongDiemDanhAsync(NguoiThucHien nguoi, int maBuoiHoc);
+
+        // Xóa buổi học (kèm dữ liệu điểm danh nếu có). Chỉ buổi Đã đóng hoặc Chưa mở.
+        Task<KetQuaThaoTac> XoaBuoiHocAsync(NguoiThucHien nguoi, int maBuoiHoc);
     }
 }

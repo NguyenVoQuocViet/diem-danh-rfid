@@ -589,6 +589,21 @@ namespace WebDiemDanhRFID.Services
             return KetQuaThaoTac.Ok(thongBaoDong, maBuoiHoc);
         }
 
+        public async Task<KetQuaThaoTac> XoaBuoiHocAsync(NguoiThucHien nguoi, int maBuoiHoc)
+        {
+            var buoi = await BuoiCuaNguoi(nguoi)
+                .FirstOrDefaultAsync(b => b.MaBuoiHoc == maBuoiHoc);
+            if (buoi == null)
+                return KetQuaThaoTac.Loi("Không tìm thấy buổi học hoặc bạn không phụ trách lớp này.");
+            if (buoi.TrangThai == TrangThaiBuoiHoc.DangMo)
+                return KetQuaThaoTac.Loi("Không thể xóa buổi đang mở điểm danh. Hãy đóng trước.");
+
+            _db.DiemDanhs.RemoveRange(_db.DiemDanhs.Where(d => d.MaBuoiHoc == maBuoiHoc));
+            _db.BuoiHocs.Remove(buoi);
+            await _db.SaveChangesAsync();
+            return KetQuaThaoTac.Ok("Đã xóa buổi học và dữ liệu điểm danh liên quan.", maBuoiHoc);
+        }
+
         // Hàm hỗ trợ
 
         // Kiểm tra giờ chạm có nằm trong khung giờ của buổi học không.

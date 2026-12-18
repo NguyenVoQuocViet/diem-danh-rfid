@@ -375,9 +375,15 @@ INSERT INTO dbo.Tiets (Tiet, GioBatDau, GioKetThuc) VALUES
 INSERT INTO dbo.Lops (MaLop, Nganh, Khoa) VALUES
     (N'66.CNPM', N'Công nghệ thông tin', N'K66');
 
+-- Sinh viên
+INSERT INTO dbo.SinhViens (MSSV, HoTen, MaLop, UidThe, Email) VALUES
+    (N'66130419', N'Lê Tấn Danh',          N'66.CNPM', N'A1B2C3D4', N'danh.lt.66cntt@ntu.edu.vn'),
+    (N'66134510', N'Nguyễn Võ Quốc Việt',  N'66.CNPM', N'11223344', N'viet.nvq.66cntt@ntu.edu.vn');
+
 -- Tài khoản (admin & giảng viên)
 INSERT INTO dbo.NguoiDungs (MaND, TenDangNhap, MatKhauHash, HoTen, VaiTro, MSSV) VALUES
-    (N'AD001', N'10011001', N'PLACEHOLDER_HASH', N'Quản lý khoa',     2, NULL);
+    (N'AD001', N'10011001', N'PLACEHOLDER_HASH', N'Quản lý khoa',     2, NULL),
+    (N'GV001', N'20061605', N'PLACEHOLDER_HASH', N'Nguyễn Huỳnh Huy', 1, NULL);
 
 -- Thiết bị theo phòng
 INSERT INTO dbo.ThietBis (MaTB, Phong) VALUES

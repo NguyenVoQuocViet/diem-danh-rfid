@@ -95,7 +95,15 @@
                                 }
                                 else if (l.TrangThai == TrangThaiBuoiHoc.DaDong)
                                 {
-                                    <a class="btn btn-outline-secondary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@l.MaBuoiHoc">Xem kết quả</a>
+                                    <div class="d-inline-flex gap-2">
+                                        <a class="btn btn-outline-secondary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@l.MaBuoiHoc">Xem kết quả</a>
+                                        <form asp-action="XoaBuoiHoc" method="post" class="d-inline"
+                                              onsubmit="return confirm('Xóa buổi học này và toàn bộ dữ liệu điểm danh?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maBuoiHoc" value="@l.MaBuoiHoc" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Xóa</button>
+                                        </form>
+                                    </div>
                                 }
                                 else if (!laHomNay)
                                 {

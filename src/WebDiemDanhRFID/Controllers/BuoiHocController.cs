@@ -59,6 +59,14 @@ namespace WebDiemDanhRFID.Controllers
             return RedirectToAction(nameof(Index), new { ngay = ngay.ToString("yyyy-MM-dd") });
         }
 
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> XoaBuoiHoc(int maBuoiHoc, string? quayLai)
+        {
+            var kq = await _diemDanhService.XoaBuoiHocAsync(User.LayNguoiThucHien(), maBuoiHoc);
+            BaoKetQua(kq);
+            return QuayLai(quayLai);
+        }
+
         private void BaoKetQua(KetQuaThaoTac kq)
         {
             TempData[kq.ThanhCong ? "ThanhCong" : "Loi"] = kq.ThongBao;
