@@ -42,3 +42,8 @@ firmware/**/secrets.h
 # SQL Server
 *.mdf
 *.ldf
+
+# VS Publish profiles
+src/WebDiemDanhRFID/Properties/PublishProfiles/
+src/WebDiemDanhRFID/Properties/serviceDependencies*.json
+src/WebDiemDanhRFID/dotnet-tools.json
