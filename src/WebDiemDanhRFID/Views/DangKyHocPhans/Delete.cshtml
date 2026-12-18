@@ -9,8 +9,8 @@
     <input type="hidden" name="mssv" value="@Model.MSSV" />
     <input type="hidden" name="maLHP" value="@Model.MaLHP" />
     <dl class="kv">
-        <dt>Sinh viên</dt><dd><span class="mono">@Model.MSSV</span> · @Model.SinhVien.HoTen</dd>
-        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> · @Model.LopHocPhan.HocPhan.TenHP</dd>
+        <dt>Sinh viên</dt><dd><span class="mono">@Model.MSSV</span> | @Model.SinhVien.HoTen</dd>
+        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> | @Model.LopHocPhan.HocPhan.TenHP</dd>
         <dt>Ngày đăng ký</dt><dd class="mono">@(Model.NgayDangKy?.ToString("dd/MM/yyyy") ?? "—")</dd>
     </dl>
     @if (soDiemDanh > 0) { <div class="notice notice-err m-3">Không thể hủy: sinh viên đã có @soDiemDanh bản ghi điểm danh trong lớp này.</div> }

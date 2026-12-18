@@ -368,7 +368,7 @@ namespace WebDiemDanhRFID.Services
                 dsLichRutGon.Add(new LichRutGonDto
                 {
                     MaLich = l.MaLich,
-                    MoTa = $"{l.MaLHP} · {GioVietNam.TenThu(l.Thu)} · tiết {l.TietBatDau}–{l.TietKetThuc} · {phong}"
+                    MoTa = $"{l.MaLHP} | {GioVietNam.TenThu(l.Thu)} | tiết {l.TietBatDau}–{l.TietKetThuc} | {phong}"
                 });
             }
 

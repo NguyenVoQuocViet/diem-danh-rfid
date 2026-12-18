@@ -96,7 +96,7 @@
                             <span class="time">@l.GioBatDau.ToString("HH:mm")–@l.GioKetThuc.ToString("HH:mm")</span>
                             <span class="main">
                                 <span class="t">@l.TenHP</span>
-                                <span class="s">@l.MaLHP@(l.Nhom != null ? " · N" + l.Nhom : "") · @(l.Phong ?? "—") · @l.SiSo SV</span>
+                                <span class="s">@l.MaLHP@(l.Nhom != null ? " | N" + l.Nhom : "") | @(l.Phong ?? "—") | @l.SiSo SV</span>
                             </span>
                             @if (l.TrangThai == TrangThaiBuoiHoc.DangMo)
                             {
@@ -133,7 +133,7 @@
                         <li>
                             <span class="main">
                                 <span class="t">@b.TenHP</span>
-                                <span class="s">Phòng @(b.Phong ?? "—") · mở @(b.NgayMo?.ToString("HH:mm dd/MM") ?? "—") · @b.DaCham/@b.SiSo đã chạm</span>
+                                <span class="s">Phòng @(b.Phong ?? "—") | mở @(b.NgayMo?.ToString("HH:mm dd/MM") ?? "—") | @b.DaCham/@b.SiSo đã chạm</span>
                             </span>
                             <a class="btn btn-outline-secondary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@b.MaBuoiHoc">Theo dõi</a>
                         </li>

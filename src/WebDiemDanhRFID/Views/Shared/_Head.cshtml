@@ -11,7 +11,7 @@
         var mq = window.matchMedia("(prefers-color-scheme: dark)");
         var luu = null;
         try { luu = localStorage.getItem("giaoDien"); } catch (e) { }
-        var ap = function (t) { document.documentElement.setAttribute("data-bs-theme", t); };
+        var ap = function (t : string) { document.documentElement.setAttribute("data-bs-theme", t); };
         ap(luu === "dark" || luu === "light" ? luu : (mq.matches ? "dark" : "light"));
         mq.addEventListener("change", function (e) {
             var daChon = null;

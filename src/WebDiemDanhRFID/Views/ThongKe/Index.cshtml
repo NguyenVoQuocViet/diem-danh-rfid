@@ -64,7 +64,7 @@ else
                 if (lop.SoSinhVienVuotNguong > 0) mau = "err";
                 else if (lop.TongBuoi > 0 && lop.PhanTramChuyenCan < 80) mau = "warn";
 
-                string moTa = lop.TenHP + " (" + lop.MaLHP + "): " + lop.PhanTramChuyenCan + "% · "
+                string moTa = lop.TenHP + " (" + lop.MaLHP + "): " + lop.PhanTramChuyenCan + "% | "
                               + lop.SoCoMat + " có mặt, " + lop.SoDiMuon + " đi muộn, " + lop.SoVang + " vắng";
 
                 <a class="hbar-row" asp-action="ChiTiet" asp-route-maLHP="@lop.MaLHP" title="@moTa">
@@ -110,7 +110,7 @@ else
                             <td>
                                 <div class="fw-semibold">@lop.TenHP</div>
                                 <div class="mono small text-secondary">
-                                    @lop.MaLHP@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "")@(laQuanLy && lop.GiangVien != null ? " · " + lop.GiangVien : "")
+                                    @lop.MaLHP@(lop.Nhom != null ? " | Nhóm " + lop.Nhom : "")@(laQuanLy && lop.GiangVien != null ? " | " + lop.GiangVien : "")
                                 </div>
                             </td>
                             <td class="mono text-end">@lop.SiSo</td>

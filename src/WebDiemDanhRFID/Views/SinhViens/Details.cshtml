@@ -7,7 +7,7 @@
 <div class="panel mb-3" style="max-width: 640px">
     <dl class="kv">
         <dt>MSSV</dt><dd class="mono">@Model.MSSV</dd>
-        <dt>Lớp</dt><dd class="mono">@(Model.MaLop ?? "—")@(Model.Lop?.Nganh != null ? " · " + Model.Lop.Nganh : "")</dd>
+        <dt>Lớp</dt><dd class="mono">@(Model.MaLop ?? "—")@(Model.Lop?.Nganh != null ? " | " + Model.Lop.Nganh : "")</dd>
         <dt>UID thẻ</dt><dd>@if (Model.UidThe != null) { <span class="mono">@Model.UidThe</span> } else { <span class="tag tag-warn">Chưa gán</span> }</dd>
         <dt>Email</dt><dd>@(Model.Email ?? "—")</dd>
     </dl>

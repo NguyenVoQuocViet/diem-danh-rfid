@@ -16,8 +16,8 @@
 @* 2 tab: log quét thẻ / log mở-đóng điểm danh *@
 <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
     <div class="filter">
-        <a class="@(laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="QuetThe">Quét thẻ · @Model.SoLogQuetThe</a>
-        <a class="@(!laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="DiemDanh">Mở / đóng điểm danh · @Model.SoLogDiemDanh</a>
+        <a class="@(laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="QuetThe">Quét thẻ | @Model.SoLogQuetThe</a>
+        <a class="@(!laQuetThe ? "active" : "")" asp-action="Index" asp-route-loai="DiemDanh">Mở / đóng điểm danh | @Model.SoLogDiemDanh</a>
     </div>
 
     <form method="get" class="d-flex flex-wrap align-items-end gap-2 m-0">
@@ -51,7 +51,7 @@
                         {
                             <th>UID thẻ</th>
                             <th>MSSV</th>
-                            <th>Thiết bị · Phòng</th>
+                            <th>Thiết bị | Phòng</th>
                         }
                         else
                         {

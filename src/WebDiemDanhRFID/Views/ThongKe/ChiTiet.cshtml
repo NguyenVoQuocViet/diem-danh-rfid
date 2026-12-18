@@ -16,7 +16,7 @@
 <div class="page-head">
     <div>
         <div class="label mb-1">
-            <a asp-action="Index" class="text-reset">Thống kê</a> · <span class="mono">@lop.MaLHP</span>@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "") · @(lop.GiangVien ?? "—")
+            <a asp-action="Index" class="text-reset">Thống kê</a> | <span class="mono">@lop.MaLHP</span>@(lop.Nhom != null ? " | Nhóm " + lop.Nhom : "") | @(lop.GiangVien ?? "—")
         </div>
         <h1 class="h3">@lop.TenHP</h1>
     </div>
@@ -53,7 +53,7 @@
             <div class="cols">
                 @foreach (var b in Model.BuoiHocs)
                 {
-                    string moTa = b.Ngay.ToString("dd/MM/yyyy") + " · " + GioVietNam.TenThu(b.Thu) + " tiết " + b.TietBatDau + "–" + b.TietKetThuc
+                    string moTa = b.Ngay.ToString("dd/MM/yyyy") + " | " + GioVietNam.TenThu(b.Thu) + " tiết " + b.TietBatDau + "–" + b.TietKetThuc
                                   + (b.TrangThaiBuoi == TrangThaiBuoiHoc.DangMo ? " (đang mở)" : "")
                                   + "\nCó mặt: " + b.SoCoMat + "\nĐi muộn: " + b.SoDiMuon + "\nVắng: " + b.SoVang;
 

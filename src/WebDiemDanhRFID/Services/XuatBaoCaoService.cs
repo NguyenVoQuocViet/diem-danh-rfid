@@ -158,10 +158,10 @@ namespace WebDiemDanhRFID.Services
             sheet.Cell(1, 1).Style.Font.Bold = true;
             sheet.Cell(1, 1).Style.Font.FontSize = 14;
 
-            sheet.Cell(2, 1).Value = "Lớp học phần: " + lop.MaLHP + (lop.Nhom != null ? " · Nhóm " + lop.Nhom : "");
+            sheet.Cell(2, 1).Value = "Lớp học phần: " + lop.MaLHP + (lop.Nhom != null ? " | Nhóm " + lop.Nhom : "");
             sheet.Cell(3, 1).Value = "Giảng viên: " + (lop.GiangVien ?? "—");
-            sheet.Cell(4, 1).Value = "Sĩ số: " + lop.SiSo + " · Số buổi đã đóng: " + lop.SoBuoiDaDong
-                                     + " · Ngưỡng vắng tối đa: " + lop.NguongVangToiDa + " buổi";
+            sheet.Cell(4, 1).Value = "Sĩ số: " + lop.SiSo + " | Số buổi đã đóng: " + lop.SoBuoiDaDong
+                                     + " | Ngưỡng vắng tối đa: " + lop.NguongVangToiDa + " buổi";
             sheet.Cell(5, 1).Value = "Ngày xuất: " + GioVietNam.BayGio().ToString("dd/MM/yyyy HH:mm");
             return 7;
         }
@@ -200,12 +200,12 @@ namespace WebDiemDanhRFID.Services
                     {
                         col.Item().Text("DANH SÁCH ĐIỂM DANH").FontSize(9).FontColor(Colors.Grey.Darken1);
                         col.Item().Text(lop.TenHP).FontSize(16).Bold();
-                        col.Item().Text("Lớp học phần: " + lop.MaLHP + (lop.Nhom != null ? " · Nhóm " + lop.Nhom : "")
-                                        + " · Giảng viên: " + (lop.GiangVien ?? "—"));
-                        col.Item().Text("Sĩ số: " + lop.SiSo + " · Buổi đã đóng: " + lop.SoBuoiDaDong
-                                        + " · Ngưỡng vắng: " + lop.NguongVangToiDa + " buổi"
-                                        + " · Chuyên cần TB: " + lop.PhanTramChuyenCan + "%"
-                                        + " · SV vượt ngưỡng: " + lop.SoSinhVienVuotNguong);
+                        col.Item().Text("Lớp học phần: " + lop.MaLHP + (lop.Nhom != null ? " | Nhóm " + lop.Nhom : "")
+                                        + " | Giảng viên: " + (lop.GiangVien ?? "—"));
+                        col.Item().Text("Sĩ số: " + lop.SiSo + " | Buổi đã đóng: " + lop.SoBuoiDaDong
+                                        + " | Ngưỡng vắng: " + lop.NguongVangToiDa + " buổi"
+                                        + " | Chuyên cần TB: " + lop.PhanTramChuyenCan + "%"
+                                        + " | SV vượt ngưỡng: " + lop.SoSinhVienVuotNguong);
                     });
 
                     // Nội dung: bảng sinh viên
@@ -266,7 +266,7 @@ namespace WebDiemDanhRFID.Services
                     page.Footer().Row(row =>
                     {
                         row.RelativeItem().Text("Xuất lúc " + GioVietNam.BayGio().ToString("dd/MM/yyyy HH:mm")
-                                                + " · % = (có mặt + đi muộn) ÷ số buổi đã điểm danh")
+                                                + " | % = (có mặt + đi muộn) ÷ số buổi đã điểm danh")
                                           .FontSize(8).FontColor(Colors.Grey.Darken1);
                         row.ConstantItem(60).AlignRight().Text(text =>
                         {

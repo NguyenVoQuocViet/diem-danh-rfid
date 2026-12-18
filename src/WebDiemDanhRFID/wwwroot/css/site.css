@@ -336,7 +336,7 @@ code { color: var(--accent-text); font-size: .875em; }
 .empty::before { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border: 1px dashed var(--line-strong); }
 
 /* ---- Bảng: header xanh rất nhạt, hàng trắng, vạch ngang + dọc mảnh ---- */
-.table { --bs-table-bg: var(--surface); --bs-table-color: var(--text); --bs-table-hover-bg: var(--hover); margin-bottom: 0; font-size: .875rem; }
+.table { --bs-table-bg: var(--surface); --bs-table-color: var(--text); --bs-table-hover-bg: var(--hover); margin-bottom: 0; font-size: .9375rem; }
 .table > :not(caption) > * > * { padding: 12px 16px; border-bottom-color: var(--line); }
 .table > :not(caption) > tr > * + *, .table > thead > tr > * + *, .table > tbody > tr > * + * { border-left: 1px solid var(--line-soft); }
 .table thead th {
@@ -347,7 +347,7 @@ code { color: var(--accent-text); font-size: .875em; }
 .table tbody tr { transition: background-color var(--m-out) var(--ease); }
 .table tbody tr:hover > * { background: var(--hover); }
 .table tbody tr:last-child > * { border-bottom: 0; }
-.table td.mono { font-size: .8125rem; }
+.table td.mono { font-size: .875rem; }
 .table-responsive { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 
 /* Nút thao tác trong dòng bảng: nút viền vuông nhỏ */

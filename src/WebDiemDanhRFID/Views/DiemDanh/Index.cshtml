@@ -39,7 +39,7 @@
                             <td class="mono">@b.Phong</td>
                             <td>
                                 <div class="fw-semibold">@b.TenHP</div>
-                                <div class="mono small text-secondary">@b.MaLHP@(b.Nhom != null ? " · Nhóm " + b.Nhom : "")</div>
+                                <div class="mono small text-secondary">@b.MaLHP@(b.Nhom != null ? " | Nhóm " + b.Nhom : "")</div>
                             </td>
                             <td>@(b.GiangVien ?? "—")</td>
                             <td class="mono">@(b.NgayMo?.ToString("HH:mm dd/MM") ?? "—")</td>

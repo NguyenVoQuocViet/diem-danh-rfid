@@ -53,7 +53,7 @@
             @foreach (var t in theLa)
             {
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('UidThe').value='@t.Uid'" title="Chạm tại @t.MaTB (@t.Phong)">
-                    <span class="mono">@t.Uid</span> <span class="text-secondary small">· @t.ThoiGian.ToString("HH:mm:ss") · @t.MaTB</span>
+                    <span class="mono">@t.Uid</span> <span class="text-secondary small">| @t.ThoiGian.ToString("HH:mm:ss") | @t.MaTB</span>
                 </button>
             }
         </div>

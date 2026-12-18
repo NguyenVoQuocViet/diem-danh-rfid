@@ -45,8 +45,8 @@
                         <tr>
                             <td class="mono">@t.MaND</td>
                             <td class="mono">@t.TenDangNhap</td>
-                            <td>@t.Ten @if (t.MSSV != null) { <span class="mono small text-secondary">· @t.MSSV</span> }
-                                @if (t.SoLopPhuTrach > 0) { <span class="small text-secondary">· @t.SoLopPhuTrach lớp HP</span> }</td>
+                            <td>@t.Ten @if (t.MSSV != null) { <span class="mono small text-secondary">| @t.MSSV</span> }
+                                @if (t.SoLopPhuTrach > 0) { <span class="small text-secondary">| @t.SoLopPhuTrach lớp HP</span> }</td>
                             <td><span class="tag tag-cat">@Ten(t.VaiTro)</span></td>
                             <td>@if (t.CoMatKhau) { <span class="small text-secondary">Đã đặt</span> } else { <span class="tag tag-warn">Chưa đặt</span> }</td>
                             <td class="text-end">

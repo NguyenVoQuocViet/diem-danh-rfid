@@ -1,13 +1,4 @@
-/* =====================================================================
-   HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG THẺ RFID
-   Script tạo cơ sở dữ liệu - SQL Server (T-SQL) - ĐÃ CHUẨN HÓA 3NF
-
-   Danh sách bảng (12 bảng = 11 bảng yêu cầu + bảng Tiets để tách giờ theo tiết):
-     Tiets, Lops, SinhViens, NguoiDungs, ThietBis, HocPhans,
-     LopHocPhans, LichHocs, DangKyHocPhans, BuoiHocs, DiemDanhs, Logs
-
-   Thu: 2=Thứ Hai ... 7=Thứ Bảy. VaiTro: 0=SinhVien,1=GiangVien,2=QuanLy.
-   ===================================================================== */
+/* HỆ THỐNG ĐIỂM DANH SINH VIÊN BẰNG THẺ RFID */
 
 IF DB_ID('DiemDanhRFID_DB') IS NULL
     CREATE DATABASE DiemDanhRFID_DB;
@@ -15,7 +6,7 @@ GO
 USE DiemDanhRFID_DB;
 GO
 
-/* 1) TIETS - giờ cố định theo tiết (Tiet -> GioBatDau, GioKetThuc) */
+/* 1) TIETS */
 CREATE TABLE dbo.Tiets (
     Tiet       INT  NOT NULL PRIMARY KEY,
     GioBatDau  TIME NOT NULL,
@@ -23,7 +14,7 @@ CREATE TABLE dbo.Tiets (
 );
 GO
 
-/* 2) LOPS - lớp sinh hoạt (MaLop -> Nganh, Khoa) ----------------- */
+/* 2) LOPS */
 CREATE TABLE dbo.Lops (
     MaLop  NVARCHAR(30) NOT NULL PRIMARY KEY,
     Nganh  NVARCHAR(50) NULL,
@@ -31,7 +22,7 @@ CREATE TABLE dbo.Lops (
 );
 GO
 
-/* 3) SINHVIENS - PK MSSV ---------------------------------------- */
+/* 3) SINHVIENS */
 CREATE TABLE dbo.SinhViens (
     MSSV    NVARCHAR(20)  NOT NULL PRIMARY KEY,
     HoTen   NVARCHAR(100) NOT NULL,
@@ -42,7 +33,7 @@ CREATE TABLE dbo.SinhViens (
 );
 GO
 
-/* 4) NGUOIDUNGS - PK MaND (HoTen chỉ dùng cho GV/Quản lý) -------- */
+/* 4) NGUOIDUNGS */
 CREATE TABLE dbo.NguoiDungs (
     MaND         NVARCHAR(20)  NOT NULL PRIMARY KEY,
     TenDangNhap  NVARCHAR(50)  NOT NULL,
@@ -55,7 +46,7 @@ CREATE TABLE dbo.NguoiDungs (
 );
 GO
 
-/* 5) THIETBIS - PK MaTB (= deviceId ESP32) ---------------------- */
+/* 5) THIETBIS */
 CREATE TABLE dbo.ThietBis (
     MaTB           NVARCHAR(50) NOT NULL PRIMARY KEY,
     Phong          NVARCHAR(30) NULL,
@@ -64,7 +55,7 @@ CREATE TABLE dbo.ThietBis (
 );
 GO
 
-/* 6) HOCPHANS - danh mục học phần (MaHP -> TenHP) ---------------- */
+/* 6) HOCPHANS */
 CREATE TABLE dbo.HocPhans (
     MaHP      NVARCHAR(20)  NOT NULL PRIMARY KEY,
     TenHP     NVARCHAR(100) NOT NULL,
@@ -72,7 +63,7 @@ CREATE TABLE dbo.HocPhans (
 );
 GO
 
-/* 7) LOPHOCPHANS - PK MaLHP (không còn tên môn & lịch học) ------- */
+/* 7) LOPHOCPHANS */
 CREATE TABLE dbo.LopHocPhans (
     MaLHP           NVARCHAR(30) NOT NULL PRIMARY KEY,
     MaHP            NVARCHAR(20) NOT NULL,
@@ -84,8 +75,7 @@ CREATE TABLE dbo.LopHocPhans (
 );
 GO
 
-/* 8) LICHHOCS - lịch học trong tuần của lớp học phần ------------- */
--- Một LopHocPhan có nhiều LichHoc (nhiều buổi/tuần, phòng có thể khác nhau).
+/* 8) LICHHOCS */
 CREATE TABLE dbo.LichHocs (
     MaLich       INT IDENTITY(1,1) PRIMARY KEY,
     MaLHP        NVARCHAR(30) NOT NULL,
@@ -101,7 +91,7 @@ CREATE TABLE dbo.LichHocs (
 );
 GO
 
-/* 9) DANGKYHOCPHANS - N-N sinh viên <-> lớp học phần ------------- */
+/* 9) DANGKYHOCPHANS */
 CREATE TABLE dbo.DangKyHocPhans (
     MSSV       NVARCHAR(20) NOT NULL,
     MaLHP      NVARCHAR(30) NOT NULL,
@@ -112,8 +102,7 @@ CREATE TABLE dbo.DangKyHocPhans (
 );
 GO
 
-/* 10) BUOIHOCS - phiên điểm danh thực tế, gắn với 1 lịch học ----- */
--- TrangThai: 0=ChuaMo, 1=DangMo, 2=DaDong
+/* 10) BUOIHOCS  */
 CREATE TABLE dbo.BuoiHocs (
     MaBuoiHoc      INT IDENTITY(1,1) PRIMARY KEY,
     MaLich         INT          NOT NULL,
@@ -127,8 +116,7 @@ CREATE TABLE dbo.BuoiHocs (
 );
 GO
 
-/* 11) DIEMDANHS - kết quả điểm danh ----------------------------- */
--- TrangThai: 0=CoMat, 1=DiMuon, 2=Vang
+/* 11) DIEMDANHS */
 CREATE TABLE dbo.DiemDanhs (
     MaDiemDanh   INT IDENTITY(1,1) PRIMARY KEY,
     MaBuoiHoc    INT          NOT NULL,
@@ -143,7 +131,7 @@ CREATE TABLE dbo.DiemDanhs (
 );
 GO
 
-/* 12) LOGS - nhật ký hệ thống: quét thẻ + mở/đóng điểm danh ----- */
+/* 12) LOGS */
 CREATE TABLE dbo.Logs (
     MaLog      INT IDENTITY(1,1) PRIMARY KEY,
     LoaiLog    INT           NOT NULL,         -- 0 = Quét thẻ, 1 = Mở/đóng điểm danh
@@ -157,15 +145,12 @@ CREATE TABLE dbo.Logs (
     MSSV       NVARCHAR(20)  NULL,
     MaBuoiHoc  INT           NULL,
     CONSTRAINT CK_Logs_LoaiLog CHECK (LoaiLog IN (0,1))
-    -- Không đặt khóa ngoại: log giữ nguyên lịch sử kể cả khi dữ liệu gốc bị xóa
 );
 GO
 CREATE INDEX IX_Logs_ThoiGian ON dbo.Logs (ThoiGian);   -- lọc theo ngày, xóa log cũ hơn 1 năm
 GO
 
-/* =====================================================================
-   INDEX & RÀNG BUỘC DUY NHẤT
-   ===================================================================== */
+/* INDEX & RÀNG BUỘC DUY NHẤT */
 CREATE UNIQUE INDEX UX_SinhViens_UidThe ON dbo.SinhViens(UidThe) WHERE UidThe IS NOT NULL;
 CREATE UNIQUE INDEX UX_NguoiDungs_TenDangNhap ON dbo.NguoiDungs(TenDangNhap);
 CREATE UNIQUE INDEX UX_DiemDanhs_Buoi_SinhVien ON dbo.DiemDanhs(MaBuoiHoc, MSSV);  -- chặn trùng
@@ -182,10 +167,7 @@ GO
 
 -- Stored procedure cho phần thống kê / báo cáo chuyên cần.
 
--- Chuyên cần của MỘT sinh viên, gộp theo lớp học phần (gộp mọi lịch học của lớp đó).
--- Mỗi dòng = một lớp học phần sinh viên đã đăng ký.
--- Chỉ đếm các buổi đã có bản ghi điểm danh của sinh viên:
---   buổi đã đóng (vắng cũng có bản ghi) + buổi đang mở mà sinh viên đã chạm thẻ.
+-- Chuyên cần của một sinh viên, gộp theo lớp học phần (gộp mọi lịch học của lớp đó).
 CREATE OR ALTER PROCEDURE dbo.sp_ChuyenCan_SinhVien
     @MSSV NVARCHAR(20)
 AS
@@ -217,10 +199,7 @@ BEGIN
 END
 GO
 
--- Lịch sử từng buổi học của MỘT sinh viên.
--- @MaLHP = NULL → mọi lớp học phần đã đăng ký; có giá trị → chỉ lớp đó.
--- Lấy các buổi đang mở hoặc đã đóng; buổi chưa mở thì bỏ qua.
--- TrangThaiDiemDanh = NULL nghĩa là sinh viên chưa có bản ghi (buổi đang mở mà chưa chạm).
+-- Lịch sử từng buổi học của một sinh viên.
 CREATE OR ALTER PROCEDURE dbo.sp_LichSuDiemDanh_SinhVien
     @MSSV  NVARCHAR(20),
     @MaLHP NVARCHAR(30) = NULL
@@ -256,14 +235,9 @@ BEGIN
     ORDER BY b.Ngay DESC, tbd.GioBatDau DESC;
 END
 GO
-
--- =====================================================================
--- Bước 9 — Thống kê theo lớp học phần (giảng viên / quản lý)
--- =====================================================================
+/* Thống kê theo lớp học phần (giảng viên / quản lý) */
 
 -- Tổng hợp chuyên cần của từng lớp học phần (gộp mọi lịch học của lớp).
--- @MaGV = NULL  → mọi lớp (quản lý); có giá trị → chỉ lớp của giảng viên đó.
--- @MaLHP = NULL → mọi lớp; có giá trị → chỉ một lớp.
 CREATE OR ALTER PROCEDURE dbo.sp_ThongKe_LopHocPhan
     @MaGV  NVARCHAR(20) = NULL,
     @MaLHP NVARCHAR(30) = NULL
@@ -350,7 +324,6 @@ END
 GO
 
 -- Số có mặt / đi muộn / vắng của từng buổi học trong MỘT lớp học phần (dùng vẽ biểu đồ).
--- Chỉ lấy buổi đang mở hoặc đã đóng, xếp theo thời gian tăng dần.
 CREATE OR ALTER PROCEDURE dbo.sp_ThongKe_BuoiHoc_LopHocPhan
     @MaLHP NVARCHAR(30)
 AS
@@ -395,72 +368,6 @@ BEGIN
         JOIN LichHocs l ON l.MaLich = b.MaLich
     WHERE l.MaLHP = @MaLHP;
 END
-GO
-
-/* =====================================================================
-   DỮ LIỆU MẪU (theo thời khóa biểu của nhóm) - có thể xóa
-   MatKhauHash là placeholder; giờ các tiết là tham khảo.
-   ===================================================================== */
--- Tiết -> giờ (tham khảo, chỉnh theo lịch trường)
-INSERT INTO dbo.Tiets (Tiet, GioBatDau, GioKetThuc) VALUES
-    (1,'07:00','07:50'),(2,'07:50','08:40'),(3,'08:50','09:40'),(4,'09:50','10:40'),(5,'10:40','11:30'),
-    (6,'13:00','13:50'),(7,'13:50','14:40'),(8,'14:50','15:40'),(9,'15:50','16:40'),(10,'16:40','17:30');
-
--- Lớp sinh hoạt
-INSERT INTO dbo.Lops (MaLop, Nganh, Khoa) VALUES
-    (N'66.CNPM', N'Công nghệ thông tin', N'K66');
-
--- Sinh viên
-INSERT INTO dbo.SinhViens (MSSV, HoTen, MaLop, UidThe, Email) VALUES
-    (N'66130419', N'Lê Tấn Danh',          N'66.CNPM', N'A1B2C3D4', N'danh.lt.66cntt@ntu.edu.vn'),
-    (N'66134510', N'Nguyễn Võ Quốc Việt',  N'66.CNPM', N'11223344', N'viet.nvq.66cntt@ntu.edu.vn');
-
--- Tài khoản (admin & giảng viên)
-INSERT INTO dbo.NguoiDungs (MaND, TenDangNhap, MatKhauHash, HoTen, VaiTro, MSSV) VALUES
-    (N'AD001', N'10011001', N'PLACEHOLDER_HASH', N'Quản lý khoa',     2, NULL),
-    (N'GV001', N'20061605', N'PLACEHOLDER_HASH', N'Nguyễn Huỳnh Huy', 1, NULL);
-
--- Thiết bị theo phòng
-INSERT INTO dbo.ThietBis (MaTB, Phong) VALUES
-    (N'ESP_G3103', N'G3.103'), (N'ESP_G3104', N'G3.104'), (N'ESP_G3303', N'G3.303');
-
--- Danh mục học phần
-INSERT INTO dbo.HocPhans (MaHP, TenHP, SoTinChi) VALUES
-    (N'INS360', N'Phân tích thiết kế hệ thống thông tin', 3),
-    (N'SOT355', N'Phát triển ứng dụng Web', 3),
-    (N'INS335', N'Thống kê máy tính', 3),
-    (N'SOT344', N'Trí tuệ nhân tạo', 3),
-    (N'NEC329', N'Mạng máy tính', 3);
-
--- Lớp học phần (mỗi học phần 1 dòng, giảng viên GV001)
-INSERT INTO dbo.LopHocPhans (MaLHP, MaHP, Nhom, MaGV, NguongVangToiDa) VALUES
-    (N'INS360-04', N'INS360', N'04', N'GV001', 3),
-    (N'SOT355-02', N'SOT355', N'02', N'GV001', 3),
-    (N'INS335-03', N'INS335', N'03', N'GV001', 3),
-    (N'SOT344-01', N'SOT344', N'01', N'GV001', 3),
-    (N'NEC329-05', N'NEC329', N'05', N'GV001', 3);
-
--- Lịch học (1 lớp có thể nhiều lịch/tuần)
-INSERT INTO dbo.LichHocs (MaLHP, Thu, TietBatDau, TietKetThuc, Phong) VALUES
-    (N'INS360-04', 3, 1, 3, N'G3.103'),
-    (N'SOT355-02', 3, 4, 5, N'G3.103'),
-    (N'SOT355-02', 6, 4, 5, N'G3.104'),
-    (N'INS335-03', 6, 1, 3, N'G3.104'),
-    (N'SOT344-01', 3, 7, 8, N'G3.303'),
-    (N'SOT344-01', 6, 6, 7, N'G3.302'),
-    (N'NEC329-05', 4, 7, 8, N'G6.104');
-
--- Đăng ký học phần (2 SV đăng ký vài lớp)
-INSERT INTO dbo.DangKyHocPhans (MSSV, MaLHP, NgayDangKy) VALUES
-    (N'66130419', N'INS360-04', '2026-09-01'),
-    (N'66130419', N'SOT355-02', '2026-09-01'),
-    (N'66134510', N'INS360-04', '2026-09-01'),
-    (N'66134510', N'SOT355-02', '2026-09-01');
-
--- Một buổi đang MỞ điểm danh cho lịch Thứ 3 của INS360-04 (phòng G3.103)
-INSERT INTO dbo.BuoiHocs (MaLich, Ngay, NgayMo, MocDiMuonPhut, TrangThai)
-SELECT MaLich, CAST(SYSDATETIME() AS DATE), SYSDATETIME(), 10, 1
-FROM dbo.LichHocs WHERE MaLHP = N'INS360-04' AND Thu = 3;
 GO
 
 PRINT N'>> Tao co so du lieu DiemDanhRFID_DB (3NF) thanh cong.';

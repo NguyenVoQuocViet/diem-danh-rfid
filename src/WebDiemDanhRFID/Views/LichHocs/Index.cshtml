@@ -28,7 +28,7 @@
                             <td class="mono">@item.TietBatDau–@item.TietKetThuc</td>
                             <td class="mono">@item.TietBatDauNav.GioBatDau.ToString("HH:mm")–@item.TietKetThucNav.GioKetThuc.ToString("HH:mm")</td>
                             <td class="mono">@(item.Phong ?? "—")</td>
-                            <td><span class="mono">@item.MaLHP</span> <span class="text-secondary small">· @item.LopHocPhan.HocPhan.TenHP</span></td>
+                            <td><span class="mono">@item.MaLHP</span> <span class="text-secondary small">| @item.LopHocPhan.HocPhan.TenHP</span></td>
                             <td class="text-end">
                                 <span class="row-actions">
                                     <a asp-action="Details" asp-route-id="@item.MaLich">Chi tiết</a>

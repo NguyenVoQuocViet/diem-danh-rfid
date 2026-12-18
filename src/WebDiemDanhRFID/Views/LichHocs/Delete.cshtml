@@ -8,7 +8,7 @@
 <form asp-action="Delete" class="panel form-panel">
     <input type="hidden" asp-for="MaLich" />
     <dl class="kv">
-        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> · @Model.LopHocPhan.HocPhan.TenHP</dd>
+        <dt>Lớp học phần</dt><dd><span class="mono">@Model.MaLHP</span> | @Model.LopHocPhan.HocPhan.TenHP</dd>
         <dt>Thứ</dt><dd>@GioVietNam.TenThu(Model.Thu)</dd>
         <dt>Tiết</dt><dd class="mono">@Model.TietBatDau–@Model.TietKetThuc</dd>
         <dt>Phòng</dt><dd class="mono">@(Model.Phong ?? "—")</dd>

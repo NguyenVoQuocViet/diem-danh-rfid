@@ -7,7 +7,7 @@
 </div>
 <div class="panel mb-3" style="max-width: 640px">
     <dl class="kv">
-        <dt>Học phần</dt><dd><span class="mono">@Model.MaHP</span> · @Model.HocPhan.TenHP</dd>
+        <dt>Học phần</dt><dd><span class="mono">@Model.MaHP</span> | @Model.HocPhan.TenHP</dd>
         <dt>Nhóm</dt><dd class="mono">@(Model.Nhom ?? "—")</dd>
         <dt>Giảng viên</dt><dd>@(Model.GiangVien?.HoTen ?? "Chưa phân công")</dd>
         <dt>Ngưỡng vắng</dt><dd class="mono">@Model.NguongVangToiDa buổi</dd>

@@ -44,7 +44,7 @@ document.querySelectorAll("[data-doi-giao-dien]").forEach(function (nut) {
     });
 })();
 
-// Đồng hồ trên topbar: "Thứ 5, 17/12 · 08:42"
+// Đồng hồ trên topbar: "Thứ 5, 17/12" (chỉ ngày, không hiện giờ)
 (function () {
     const o = document.querySelector("[data-dong-ho]");
     if (!o) return;
@@ -52,9 +52,8 @@ document.querySelectorAll("[data-doi-giao-dien]").forEach(function (nut) {
     function hai(n) { return (n < 10 ? "0" : "") + n; }
     function capNhat() {
         const d = new Date();
-        o.textContent = thu[d.getDay()] + ", " + hai(d.getDate()) + "/" + hai(d.getMonth() + 1)
-            + " · " + hai(d.getHours()) + ":" + hai(d.getMinutes());
+        o.textContent = thu[d.getDay()] + ", " + hai(d.getDate()) + "/" + hai(d.getMonth() + 1);
     }
     capNhat();
-    setInterval(capNhat, 15000);
+    setInterval(capNhat, 60000);   // qua nửa đêm thì tự đổi ngày
 })();

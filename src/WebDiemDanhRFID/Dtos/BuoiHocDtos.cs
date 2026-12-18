@@ -82,7 +82,7 @@ namespace WebDiemDanhRFID.Dtos
     public class LichRutGonDto
     {
         public int MaLich { get; set; }
-        public string MoTa { get; set; } = "";       // "INS360-04 · Thứ 3 · tiết 1–3 · G3.103"
+        public string MoTa { get; set; } = "";       // "INS360-04 | Thứ 3 | tiết 1–3 | G3.103"
     }
 
     public class TrangBuoiHocDto

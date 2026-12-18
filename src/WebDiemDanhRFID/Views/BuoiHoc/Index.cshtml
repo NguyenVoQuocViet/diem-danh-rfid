@@ -55,8 +55,8 @@
                             <td>
                                 <div class="fw-semibold">@l.TenHP</div>
                                 <div class="mono small text-secondary">
-                                    @l.MaLHP@(l.Nhom != null ? " · Nhóm " + l.Nhom : "")
-                                    @if (User.IsInRole("QuanLy") && l.GiangVien != null) { <span> · @l.GiangVien</span> }
+                                    @l.MaLHP@(l.Nhom != null ? " | Nhóm " + l.Nhom : "")
+                                    @if (User.IsInRole("QuanLy") && l.GiangVien != null) { <span> | @l.GiangVien</span> }
                                 </div>
                                 @if (l.HocBu) { <span class="tag tag-mute mt-1">Học bù</span> }
                             </td>
@@ -67,11 +67,11 @@
                                 {
                                     case TrangThaiBuoiHoc.DangMo:
                                         <span class="tag tag-live">Đang mở</span>
-                                        <div class="mono small text-secondary mt-1">từ @l.NgayMo?.ToString("HH:mm") · muộn sau @l.MocDiMuonPhut′ · @l.DaCham/@l.SiSo chạm</div>
+                                        <div class="mono small text-secondary mt-1">từ @l.NgayMo?.ToString("HH:mm") | muộn sau @l.MocDiMuonPhut′ | @l.DaCham/@l.SiSo chạm</div>
                                         break;
                                     case TrangThaiBuoiHoc.DaDong:
                                         <span class="tag tag-mute">Đã đóng</span>
-                                        <div class="mono small text-secondary mt-1">@l.DaCham có mặt · @l.Vang vắng</div>
+                                        <div class="mono small text-secondary mt-1">@l.DaCham có mặt | @l.Vang vắng</div>
                                         break;
                                     case TrangThaiBuoiHoc.ChuaMo:
                                         <span class="tag tag-mute">Chưa mở</span>
@@ -88,7 +88,7 @@
                                         <a class="btn btn-primary btn-sm" asp-controller="DiemDanh" asp-action="TrucTiep" asp-route-id="@l.MaBuoiHoc">Theo dõi</a>
                                         <button type="button" class="btn btn-outline-secondary btn-sm"
                                                 data-bs-toggle="modal" data-bs-target="#hopDong"
-                                                data-ma-buoi="@l.MaBuoiHoc" data-mo-ta="@l.MaLHP · phòng @l.Phong">
+                                                data-ma-buoi="@l.MaBuoiHoc" data-mo-ta="@l.MaLHP | phòng @l.Phong">
                                             Đóng điểm danh
                                         </button>
                                     </div>

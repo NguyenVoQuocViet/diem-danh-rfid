@@ -1,40 +1,10 @@
 /*
- * HỆ THỐNG ĐIỂM DANH RFID - ESP32-S3 N16R8 + RC522 (SPI) + OLED SSD1306 + Buzzer
- * Báo cáo nhóm 9 - Khoa CNTT, ĐH Nha Trang
- * (Bản dành cho ESP32-S3 + RC522, chuyển từ bản ESP32 + PN532)
- *
- * Luồng: chạm thẻ -> RC522 đọc UID -> POST {uid, deviceId} lên backend ASP.NET Core
- *        -> nhận kết quả -> hiển thị OLED + báo còi.
- *
- * THƯ VIỆN CẦN CÀI (Library Manager):
- *   - MFRC522 (Miguel Balboa)
- *   - Adafruit SSD1306  (kéo theo Adafruit GFX)
- *   - ArduinoJson
- *
- * BOARD trong Arduino IDE: "ESP32S3 Dev Module"
- *   - Flash Size: 16MB  |  PSRAM: OPI PSRAM  (đúng cho bản N16R8)
- *
- * CHÂN:
- *   RC522 (SPI):  SCK=14, MISO=12, MOSI=13, SS(SDA)=15, RST=16
- *   OLED (I2C):   SDA=21, SCL=18
- *   Buzzer:       GPIO17
- *   RC522 VCC = 3.3V (KHÔNG cấp 5V cho RC522).
- *
- * NHẬN DIỆN THIẾT BỊ (Cách A): mỗi board đặt DEVICE_ID riêng (= 1 phòng, khớp MaTB trong
- *   bảng ThietBis). Lúc khởi động màn OLED hiện DEVICE_ID + MAC để biết board nào là phòng
- *   nào; màn chờ cũng luôn hiện DEVICE_ID. Nhớ dán nhãn board cho khớp.
- *
- * KHÁC với bản PN532 (giữ tối thiểu):
- *   - Thêm chân RST=16 (RC522 bắt buộc có RST; PN532 SPI thì không).
- *   - OLED SCL đổi 22 -> 18 vì ESP32-S3 KHÔNG có GPIO22 (S3 chỉ có GPIO0..21 và 26..48).
- *   Các chân còn lại giữ nguyên như bản PN532.
- *
- * Lưu ý: GPIO12 (MISO) là chân strapping - khi khởi động đừng để nó bị kéo lên mức cao.
- *        OLED dùng font mặc định nên hiển thị chữ KHÔNG dấu để tránh lỗi font.
+ * HỆ THỐNG ĐIỂM DANH RFID 
  */
 
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>   // gọi HTTPS (web chạy trên Azure)
 #include <Wire.h>
 #include <SPI.h>
 #include <MFRC522.h>
@@ -151,8 +121,18 @@ void guiDiemDanh(const String& uid) {
     return;
   }
 
+  // BACKEND_URL là https:// (Azure) thì dùng kết nối bảo mật; http:// (chạy thử trong LAN) thì dùng kết nối thường.
+  // setInsecure(): mã hóa nhưng không kiểm tra chứng chỉ máy chủ - đủ cho đồ án, không cần nạp chứng chỉ gốc.
+  WiFiClientSecure clientHttps;
+  clientHttps.setInsecure();
+  WiFiClient clientHttp;
   HTTPClient http;
-  http.begin(BACKEND_URL);
+  http.setTimeout(10000);              // bắt tay HTTPS lần đầu có thể mất vài giây
+  if (String(BACKEND_URL).startsWith("https")) {
+    http.begin(clientHttps, BACKEND_URL);
+  } else {
+    http.begin(clientHttp, BACKEND_URL);
+  }
   http.addHeader("Content-Type", "application/json");
 
   JsonDocument body;

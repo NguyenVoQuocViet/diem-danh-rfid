@@ -1,7 +1,7 @@
 @model WebDiemDanhRFID.Dtos.ChiTietBuoiDto
 @using WebDiemDanhRFID.Models
 @{
-    ViewData["Title"] = $"Điểm danh · {Model.TenHP}";
+    ViewData["Title"] = $"Điểm danh | {Model.TenHP}";
     var dangMo = Model.TrangThai == TrangThaiBuoiHoc.DangMo;
     var quayLai = Context.Request.Path.ToString();
 }
@@ -16,7 +16,7 @@
         <div>
             <div class="label">
                 <a asp-controller="BuoiHoc" asp-action="Index" asp-route-ngay="@Model.Ngay.ToString("yyyy-MM-dd")" class="text-reset text-decoration-none">← Lịch dạy</a>
-                &nbsp;/&nbsp; Buổi #@Model.MaBuoiHoc · @Model.MaLHP@(Model.Nhom != null ? " · Nhóm " + Model.Nhom : "")
+                &nbsp;/&nbsp; Buổi #@Model.MaBuoiHoc | @Model.MaLHP@(Model.Nhom != null ? " | Nhóm " + Model.Nhom : "")
             </div>
             <h1 class="h3 mb-0">@Model.TenHP</h1>
             <div class="session-meta">
@@ -62,7 +62,7 @@
             {
                 <button type="button" class="btn btn-primary btn-sm"
                         data-bs-toggle="modal" data-bs-target="#hopDong"
-                        data-ma-buoi="@Model.MaBuoiHoc" data-mo-ta="@Model.MaLHP · phòng @Model.Phong">
+                        data-ma-buoi="@Model.MaBuoiHoc" data-mo-ta="@Model.MaLHP | phòng @Model.Phong">
                     Đóng điểm danh
                 </button>
             }

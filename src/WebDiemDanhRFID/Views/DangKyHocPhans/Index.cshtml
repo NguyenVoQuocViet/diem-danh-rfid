@@ -26,7 +26,7 @@
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td><span class="mono">@item.MaLHP</span> <span class="text-secondary small">· @item.LopHocPhan.HocPhan.TenHP</span></td>
+                            <td><span class="mono">@item.MaLHP</span> <span class="text-secondary small">| @item.LopHocPhan.HocPhan.TenHP</span></td>
                             <td class="mono">@item.MSSV</td>
                             <td>@item.SinhVien.HoTen</td>
                             <td class="mono">@(item.NgayDangKy?.ToString("dd/MM/yyyy") ?? "—")</td>

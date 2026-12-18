@@ -85,7 +85,7 @@
                             <td>
                                 <div class="fw-semibold">@lop.TenHP</div>
                                 <div class="mono small text-secondary">
-                                    @lop.MaLHP@(lop.Nhom != null ? " · Nhóm " + lop.Nhom : "")@(lop.GiangVien != null ? " · " + lop.GiangVien : "")
+                                    @lop.MaLHP@(lop.Nhom != null ? " | Nhóm " + lop.Nhom : "")@(lop.GiangVien != null ? " | " + lop.GiangVien : "")
                                 </div>
                             </td>
                             <td>
@@ -136,7 +136,7 @@
 @* Lịch sử buổi học *@
 <div class="panel" id="lich-su">
     <div class="panel-head flex-wrap gap-2">
-        <span class="label">Lịch sử buổi học@(Model.MaLHPDangLoc != null ? " · " + tenLopDangLoc : "")</span>
+        <span class="label">Lịch sử buổi học@(Model.MaLHPDangLoc != null ? " | " + tenLopDangLoc : "")</span>
         @if (Model.DanhSachLop.Count > 1)
         {
             <div class="filter">
@@ -199,7 +199,7 @@
                                 }
                                 else if (b.TrangThaiBuoi == TrangThaiBuoiHoc.DangMo)
                                 {
-                                    <span class="tag tag-live">Đang mở · chưa chạm thẻ</span>
+                                    <span class="tag tag-live">Đang mở | chưa chạm thẻ</span>
                                 }
                                 else
                                 {
