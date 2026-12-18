@@ -370,5 +370,70 @@ BEGIN
 END
 GO
 
+
+/* DỮ LIỆU MẪU */
+-- Tiết
+INSERT INTO dbo.Tiets (Tiet, GioBatDau, GioKetThuc) VALUES
+    (1,'07:00','07:50'),(2,'07:50','08:40'),(3,'08:50','09:40'),(4,'09:50','10:40'),(5,'10:40','11:30'),
+    (6,'13:00','13:50'),(7,'13:50','14:40'),(8,'14:50','15:40'),(9,'15:50','16:40'),(10,'16:40','17:30'),
+    (11,'18:30','19:20'),(12,'19:20','20:20'), (13,'20:20','21:10');
+
+-- Lớp sinh hoạt
+INSERT INTO dbo.Lops (MaLop, Nganh, Khoa) VALUES
+    (N'66.CNPM', N'Công nghệ thông tin', N'K66');
+
+-- Sinh viên
+INSERT INTO dbo.SinhViens (MSSV, HoTen, MaLop, UidThe, Email) VALUES
+    (N'66130419', N'Lê Tấn Danh',          N'66.CNPM', N'A1B2C3D4', N'danh.lt.66cntt@ntu.edu.vn'),
+    (N'66134510', N'Nguyễn Võ Quốc Việt',  N'66.CNPM', N'11223344', N'viet.nvq.66cntt@ntu.edu.vn');
+
+-- Tài khoản (admin & giảng viên)
+INSERT INTO dbo.NguoiDungs (MaND, TenDangNhap, MatKhauHash, HoTen, VaiTro, MSSV) VALUES
+    (N'AD001', N'10011001', N'PLACEHOLDER_HASH', N'Quản lý khoa',     2, NULL),
+    (N'GV001', N'20061605', N'PLACEHOLDER_HASH', N'Nguyễn Văn A', 1, NULL);
+
+-- Thiết bị theo phòng
+INSERT INTO dbo.ThietBis (MaTB, Phong) VALUES
+    (N'ESP_G3103', N'G3.103'), (N'ESP_G3104', N'G3.104'), (N'ESP_G3303', N'G3.303');
+
+-- Danh mục học phần
+INSERT INTO dbo.HocPhans (MaHP, TenHP, SoTinChi) VALUES
+    (N'INS360', N'Phân tích thiết kế hệ thống thông tin', 3),
+    (N'SOT355', N'Phát triển ứng dụng Web', 3),
+    (N'INS335', N'Thống kê máy tính', 3),
+    (N'SOT344', N'Trí tuệ nhân tạo', 3),
+    (N'NEC329', N'Mạng máy tính', 3);
+
+-- Lớp học phần
+INSERT INTO dbo.LopHocPhans (MaLHP, MaHP, Nhom, MaGV, NguongVangToiDa) VALUES
+    (N'INS360-04', N'INS360', N'04', N'GV001', 3),
+    (N'SOT355-02', N'SOT355', N'02', N'GV001', 3),
+    (N'INS335-03', N'INS335', N'03', N'GV001', 3),
+    (N'SOT344-01', N'SOT344', N'01', N'GV001', 3),
+    (N'NEC329-05', N'NEC329', N'05', N'GV001', 3);
+
+-- Lịch học
+INSERT INTO dbo.LichHocs (MaLHP, Thu, TietBatDau, TietKetThuc, Phong) VALUES
+    (N'INS360-04', 3, 1, 3, N'G3.103'),
+    (N'SOT355-02', 3, 4, 5, N'G3.103'),
+    (N'SOT355-02', 6, 4, 5, N'G3.104'),
+    (N'INS335-03', 6, 1, 3, N'G3.104'),
+    (N'SOT344-01', 3, 7, 8, N'G3.303'),
+    (N'SOT344-01', 6, 6, 7, N'G3.302'),
+    (N'NEC329-05', 4, 7, 8, N'G6.104');
+
+-- Đăng ký học phần
+INSERT INTO dbo.DangKyHocPhans (MSSV, MaLHP, NgayDangKy) VALUES
+    (N'66130419', N'INS360-04', '2026-09-01'),
+    (N'66130419', N'SOT355-02', '2026-09-01'),
+    (N'66134510', N'INS360-04', '2026-09-01'),
+    (N'66134510', N'SOT355-02', '2026-09-01');
+
+-- Một buổi đang MỞ điểm danh cho lịch Thứ 3 của INS360-04 (phòng G3.103)
+INSERT INTO dbo.BuoiHocs (MaLich, Ngay, NgayMo, MocDiMuonPhut, TrangThai)
+SELECT MaLich, CAST(CAST(SWITCHOFFSET(SYSDATETIMEOFFSET(), '+07:00') AS DATETIME2) AS DATE), CAST(SWITCHOFFSET(SYSDATETIMEOFFSET(), '+07:00') AS DATETIME2), 10, 1
+FROM dbo.LichHocs WHERE MaLHP = N'INS360-04' AND Thu = 3;
+GO
+
 PRINT N'>> Tao co so du lieu DiemDanhRFID_DB (3NF) thanh cong.';
 GO
