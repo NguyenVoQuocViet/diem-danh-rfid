@@ -47,3 +47,6 @@ firmware/**/secrets.h
 src/WebDiemDanhRFID/Properties/PublishProfiles/
 src/WebDiemDanhRFID/Properties/serviceDependencies*.json
 src/WebDiemDanhRFID/dotnet-tools.json
+
+# Taste skill
+.taste-skill/
