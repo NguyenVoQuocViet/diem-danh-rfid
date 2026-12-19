@@ -49,7 +49,7 @@ namespace WebDiemDanhRFID.Dtos
     {
         public string? MaND { get; set; }   // null khi tạo mới (tự sinh)
 
-        // GV / QL: mã số (MSGV hoặc mã quản lý). SV: bỏ qua, tự lấy MSSV.
+        // Mã số đăng nhập
         [StringLength(20)]
         [Display(Name = "Mã số đăng nhập")]
         public string? TenDangNhap { get; set; }
@@ -64,7 +64,7 @@ namespace WebDiemDanhRFID.Dtos
         [StringLength(20)]
         [Display(Name = "Sinh viên")]
         public string? MSSV { get; set; }       // SV
-        // Mật khẩu ban đầu = tên đăng nhập (bắt đổi ở lần đăng nhập đầu) → không nhập ở form
+        // Mật khẩu tự đặt = tên đăng nhập, bắt đổi lần đầu
     }
 
     public class TaiKhoanDongDto

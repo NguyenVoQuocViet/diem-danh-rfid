@@ -5,8 +5,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Nhật ký hệ thống (bảng Logs): xem, chi tiết, xóa — chỉ quản lý.
-    // Log được thêm tự động khi quét thẻ và khi mở / đóng / cài giờ điểm danh.
+    // Nhật ký hệ thống
     [Authorize(Roles = "QuanLy")]
     public class NhatKyController : Controller
     {
@@ -17,11 +16,11 @@ namespace WebDiemDanhRFID.Controllers
             _nhatKy = nhatKy;
         }
 
-        // GET /NhatKy?loai=QuetThe&ngay=2026-12-17&tim=A1B2C3D4&trang=1
+        // Danh sách log
         [HttpGet]
         public async Task<IActionResult> Index(LoaiLog loai = LoaiLog.QuetThe, DateOnly? ngay = null, string? tim = null, int trang = 1)
         {
-            // Mỗi lần mở trang thì dọn log cũ hơn 1 năm (web khởi động cũng dọn một lần, xem Program.cs)
+            // Dọn log cũ
             await _nhatKy.XoaLogCuAsync();
 
             var duLieu = await _nhatKy.LayDanhSachAsync(loai, ngay, tim, trang);

@@ -4,8 +4,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Hubs
 {
-    // Client (trang giảng viên) kết nối tới /hubs/diemdanh, gọi ThamGiaBuoi(maBuoiHoc)
-    // rồi lắng nghe "DiemDanhMoi", "BuoiCapNhat", "BuoiDaDong".
+    // SignalR hub điểm danh realtime
     [Authorize(Roles = "GiangVien,QuanLy")]
     public class DiemDanhHub : Hub
     {
@@ -24,7 +23,7 @@ namespace WebDiemDanhRFID.Hubs
 
         public async Task ThamGiaBuoi(int maBuoiHoc)
         {
-            // Chỉ GV phụ trách lớp (hoặc QL) mới được nghe điểm danh của buổi
+            // Kiểm tra quyền theo dõi buổi
             if (Context.User!.HasClaim(TaiKhoanService.ClaimPhaiDoiMatKhau, "1"))
                 throw new HubException("Hãy đổi mật khẩu mặc định trước khi sử dụng.");
             var nguoi = Context.User!.LayNguoiThucHien();

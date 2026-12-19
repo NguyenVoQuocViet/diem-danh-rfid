@@ -4,7 +4,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Trang "Chuyên cần của tôi" — chỉ sinh viên, và chỉ xem được của chính mình.
+    // Chuyên cần của sinh viên
     [Authorize(Roles = "SinhVien")]
     public class ChuyenCanController : Controller
     {

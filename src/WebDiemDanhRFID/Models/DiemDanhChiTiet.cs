@@ -1,7 +1,6 @@
 namespace WebDiemDanhRFID.Models
 {
-    // Kết quả của stored procedure sp_DiemDanh_LopHocPhan (keyless entity — không phải bảng).
-    // Mỗi đối tượng = một bản ghi điểm danh (sinh viên, buổi). Dùng khi xuất Excel.
+    // Kết quả stored procedure sp_DiemDanh_LopHocPhan
     public class DiemDanhChiTiet
     {
         public int MaBuoiHoc { get; set; }

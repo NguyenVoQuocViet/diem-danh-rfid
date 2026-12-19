@@ -8,7 +8,7 @@ namespace WebDiemDanhRFID.Models
         public int SoDiMuon { get; set; }
         public int SoVang { get; set; }
 
-        // Các thuộc tính tính toán bên dưới không có trong kết quả SP → [NotMapped]
+        // Thuộc tính tính toán
 
         [NotMapped]
         public int TongBuoi
@@ -16,7 +16,7 @@ namespace WebDiemDanhRFID.Models
             get { return SoCoMat + SoDiMuon + SoVang; }
         }
 
-        // Phần trăm chuyên cần = (có mặt + đi muộn) / tổng. Chưa có dữ liệu → 100%.
+        // % chuyên cần
         [NotMapped]
         public int PhanTramChuyenCan
         {

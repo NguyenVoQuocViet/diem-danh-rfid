@@ -19,7 +19,7 @@ namespace WebDiemDanhRFID.Models
         [Required, StringLength(256)]
         public string MatKhauHash { get; set; } = null!;
 
-        // Chỉ dùng cho Giảng viên / Quản lý; sinh viên lấy tên từ SinhViens.
+        // Họ tên GV/QL
         [StringLength(100)]
         [Display(Name = "Họ tên")]
         public string? HoTen { get; set; }

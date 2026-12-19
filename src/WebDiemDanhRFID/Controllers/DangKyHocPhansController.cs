@@ -8,9 +8,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Đăng ký học phần (scaffolding + tùy biến). Chỉ Quản lý.
-    // Khóa chính KÉP (MSSV, MaLHP): mọi thao tác dùng cả hai giá trị.
-    // Bỏ Edit/Details của scaffold vì bản ghi chỉ có thêm NgayDangKy; đổi lớp = xóa + đăng ký lại.
+    // Đăng ký học phần cho sinh viên
     [Authorize(Roles = "QuanLy")]
     public class DangKyHocPhansController : Controller
     {
@@ -42,7 +40,7 @@ namespace WebDiemDanhRFID.Controllers
         }
 
         // GET: DangKyHocPhans/Create?maLHP=...&maLop=...
-        // Chọn lớp học phần, rồi tick nhiều sinh viên (chưa đăng ký lớp đó) để đăng ký một lần.
+        // Đăng ký nhiều sinh viên cùng lúc
         public async Task<IActionResult> Create(string? maLHP, string? maLop)
         {
             ViewData["MaLHP"] = await DsLopHocPhan(maLHP);
@@ -78,7 +76,7 @@ namespace WebDiemDanhRFID.Controllers
                 return RedirectToAction(nameof(Create), new { maLHP });
             }
 
-            // Bỏ những SV không tồn tại hoặc đã đăng ký (tránh trùng khóa chính)
+            // Bỏ SV không tồn tại hoặc đã đăng ký
             var hopLe = await _context.SinhViens
                 .Where(s => mssv.Contains(s.MSSV) && !s.DangKyHocPhans.Any(d => d.MaLHP == maLHP))
                 .Select(s => s.MSSV)

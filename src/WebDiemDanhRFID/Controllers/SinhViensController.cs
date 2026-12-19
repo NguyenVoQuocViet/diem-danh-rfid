@@ -109,7 +109,7 @@ namespace WebDiemDanhRFID.Controllers
                 }
                 catch (DbUpdateException ex) when (ex.LaTrungKhoa())
                 {
-                    // Hai người gán cùng một thẻ gần như cùng lúc: unique UidThe trong DB chặn
+                    // Trùng UID thẻ
                     ModelState.AddModelError(nameof(SinhVien.UidThe), "UID thẻ đã được gán cho sinh viên khác.");
                     await NapDuLieuForm(sinhVien.MaLop);
                     return View(sinhVien);
@@ -158,7 +158,7 @@ namespace WebDiemDanhRFID.Controllers
         private static void ChuanHoa(SinhVien sv)
         {
             sv.HoTen = sv.HoTen?.Trim() ?? "";
-            // UID lưu dạng HEX in hoa, không khoảng trắng / dấu ':' — giống chuỗi ESP32 gửi lên
+            // Chuẩn hóa UID thẻ về HEX in hoa
             sv.UidThe = string.IsNullOrWhiteSpace(sv.UidThe)
                 ? null
                 : sv.UidThe.Replace(" ", "").Replace(":", "").Replace("-", "").ToUpperInvariant();
@@ -199,7 +199,7 @@ namespace WebDiemDanhRFID.Controllers
             var dk = await _context.DangKyHocPhans.CountAsync(d => d.MSSV == mssv);
             var dd = await _context.DiemDanhs.CountAsync(d => d.MSSV == mssv);
             var tk = await _context.NguoiDungs.CountAsync(n => n.MSSV == mssv);
-            // Nếu có bất kỳ mối quan hệ nào với các bảng khác, không cho phép xóa
+            // Kiểm tra ràng buộc trước khi xóa
             var lyDo = new List<string>();
             if (dk > 0) lyDo.Add($"{dk} đăng ký học phần");
             if (dd > 0) lyDo.Add($"{dd} bản ghi điểm danh");

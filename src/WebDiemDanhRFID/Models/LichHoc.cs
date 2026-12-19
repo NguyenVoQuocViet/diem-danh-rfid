@@ -17,7 +17,7 @@ namespace WebDiemDanhRFID.Models
         [Display(Name = "Lớp học phần")]
         public string MaLHP { get; set; } = null!;
 
-        // 2..7 = Thứ 2..Thứ 7, 8 = Chủ nhật (CHECK trong DB cho phép 2..8)
+        // 2..8: Thứ 2 đến Chủ nhật
         [Range(2, 8)]
         [Display(Name = "Thứ")]
         public int Thu { get; set; }

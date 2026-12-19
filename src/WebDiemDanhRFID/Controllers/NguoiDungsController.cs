@@ -9,7 +9,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Quản lý tài khoản & phân quyền (chỉ Quản lý). Băm mật khẩu nằm trong TaiKhoanService.
+    // Quản lý tài khoản
     [Authorize(Roles = nameof(VaiTro.QuanLy))]
     public class NguoiDungsController : Controller
     {
@@ -111,7 +111,7 @@ namespace WebDiemDanhRFID.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Sinh viên chưa có tài khoản (+ SV của chính tài khoản đang sửa)
+        // Danh sách SV chưa có tài khoản
         private async Task NapDuLieuForm(string? maND)
         {
             var ds = await _db.SinhViens

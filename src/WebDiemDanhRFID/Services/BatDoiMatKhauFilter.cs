@@ -4,9 +4,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace WebDiemDanhRFID.Services
 {
-    // Bộ lọc chạy TRƯỚC mọi action của controller (đăng ký trong Program.cs).
-    // Người dùng đăng nhập bằng mật khẩu mặc định có claim "PhaiDoiMatKhau"
-    // → chỉ được vào trang Đổi mật khẩu / Đăng xuất; trang khác đều bị chuyển về Đổi mật khẩu.
+    // Bắt đổi mật khẩu mặc định trước khi dùng hệ thống
     public class BatDoiMatKhauFilter : IActionFilter
     {
         private static readonly string[] ActionDuocPhep = { "DoiMatKhau", "DangXuat", "DangNhap", "TuChoi" };

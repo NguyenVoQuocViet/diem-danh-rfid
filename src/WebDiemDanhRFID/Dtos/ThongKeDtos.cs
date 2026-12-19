@@ -2,7 +2,7 @@ using WebDiemDanhRFID.Models;
 
 namespace WebDiemDanhRFID.Dtos
 {
-    // Dữ liệu trang thống kê chi tiết một lớp học phần (dùng cho cả xuất Excel / PDF)
+    // Thống kê chi tiết một lớp học phần
     public class ThongKeChiTietDto
     {
         public ThongKeLopHocPhan Lop { get; set; } = new ThongKeLopHocPhan();

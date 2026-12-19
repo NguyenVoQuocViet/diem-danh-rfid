@@ -52,7 +52,7 @@ namespace WebDiemDanhRFID.Dtos
             return ketQua;
         }
 
-        // Class CSS của nhãn: hợp lệ → xanh, cần chú ý → vàng, bị từ chối → đỏ
+        // Class CSS theo kết quả
         public static string LopTag(string ketQua)
         {
             if (ketQua == CoMat) return "tag-ok";
@@ -62,7 +62,7 @@ namespace WebDiemDanhRFID.Dtos
         }
     }
 
-    // Dữ liệu đẩy qua SignalR (sự kiện "DiemDanhMoi") xuống trang giảng viên
+    // DTO đẩy qua SignalR khi có người quẹt thẻ
     public class DiemDanhMoiDto
     {
         public int MaDiemDanh { get; set; }

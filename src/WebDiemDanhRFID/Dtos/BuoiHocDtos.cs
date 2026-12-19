@@ -18,7 +18,7 @@ namespace WebDiemDanhRFID.Dtos
         public int DaCham { get; set; }
     }
 
-    // Thông tin đầy đủ một buổi + danh sách SV (trang /DiemDanh/TrucTiep/{id} và JSON /DiemDanh/DuLieu/{id})
+    // Chi tiết buổi + danh sách sinh viên
     public class ChiTietBuoiDto
     {
         public int MaBuoiHoc { get; set; }
@@ -35,7 +35,7 @@ namespace WebDiemDanhRFID.Dtos
         public TrangThaiBuoiHoc TrangThai { get; set; }
         public int SiSo { get; set; }
 
-        // SV đã chạm thẻ (mới nhất trước); cùng dạng với sự kiện SignalR "DiemDanhMoi"
+        // Danh sách SV đã chạm thẻ
         public List<DiemDanhMoiDto> DaCham { get; set; } = new();
 
         // SV đã đăng ký nhưng chưa chạm (hoặc bị đánh Vắng khi đóng)
@@ -51,7 +51,7 @@ namespace WebDiemDanhRFID.Dtos
 
 namespace WebDiemDanhRFID.Dtos
 {
-    // Một lịch dạy trong ngày được chọn + trạng thái buổi học (nếu đã tạo)
+    // Lịch dạy trong ngày kèm trạng thái buổi
     public class LichDayTrongNgayDto
     {
         public int MaLich { get; set; }

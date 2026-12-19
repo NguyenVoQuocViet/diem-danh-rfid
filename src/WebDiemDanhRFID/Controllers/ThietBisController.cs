@@ -6,8 +6,7 @@ using WebDiemDanhRFID.Models;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // CRUD đầu đọc thẻ ESP32 (scaffolding + tùy biến). Chỉ Quản lý.
-    // MaTB phải trùng DEVICE_ID nạp trong firmware; Phong phải trùng LichHocs.Phong.
+    // Quản lý thiết bị đầu đọc thẻ
     [Authorize(Roles = "QuanLy")]
     public class ThietBisController : Controller
     {
@@ -41,7 +40,7 @@ namespace WebDiemDanhRFID.Controllers
             return View(new ThietBi());
         }
 
-        // POST: ThietBis/Create — LanKetNoiCuoi do API cập nhật, không nhập tay
+        // Tạo thiết bị mới
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("MaTB,Phong,DangHoatDong")] ThietBi thietBi)

@@ -8,7 +8,7 @@ using WebDiemDanhRFID.Models;
 
 namespace WebDiemDanhRFID.Services
 {
-    // Nghiệp vụ điểm danh: nhận chạm thẻ từ ESP32, mở/đóng điểm danh, cài giờ.
+    // Nghiệp vụ điểm danh
     public class DiemDanhService : IDiemDanhService
     {
         public const int MocDiMuonToiDa = 120;
@@ -55,7 +55,7 @@ namespace WebDiemDanhRFID.Services
             deviceId = deviceId.Trim();
             DateTime now = GioVietNam.BayGio();
 
-            // Log quét thẻ: hàm KiemTraVaDiemDanhAsync điền dần phòng, MSSV, buổi học
+            // Tạo log quét thẻ
             var log = new Log();
             log.LoaiLog = LoaiLog.QuetThe;
             log.ThoiGian = now;

@@ -4,8 +4,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Trang giảng viên: theo dõi điểm danh realtime.
-    // GV chỉ thấy buổi của lớp mình phụ trách (lọc trong DiemDanhService); QL thấy tất cả.
+    // Theo dõi điểm danh realtime
     [Authorize(Roles = "GiangVien,QuanLy")]
     public class DiemDanhController : Controller
     {
@@ -31,7 +30,7 @@ namespace WebDiemDanhRFID.Controllers
             return View(buoi);
         }
 
-        // GET /DiemDanh/DuLieu/5 — JSON danh sách; trang gọi lại khi SignalR kết nối lại
+        // JSON danh sách điểm danh
         public async Task<IActionResult> DuLieu(int id)
         {
             var buoi = await _diemDanhService.LayChiTietBuoiAsync(User.LayNguoiThucHien(), id);

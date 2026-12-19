@@ -15,7 +15,7 @@ namespace WebDiemDanhRFID.Models
         public string? Phong { get; set; }
         public TrangThaiBuoiHoc TrangThaiBuoi { get; set; }
 
-        // null = chưa có bản ghi điểm danh (buổi đang mở mà sinh viên chưa chạm thẻ)
+        // null = chưa chạm thẻ
         public TrangThaiDiemDanh? TrangThaiDiemDanh { get; set; }
 
         public DateTime? ThoiGianCham { get; set; }

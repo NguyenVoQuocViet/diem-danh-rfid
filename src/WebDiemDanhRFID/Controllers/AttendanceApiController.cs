@@ -5,11 +5,10 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // API cho ESP32. Controller chỉ nhận request và gọi service.
-
+    // API cho ESP32
     [ApiController]
     [Route("api/attendance")]
-    [AllowAnonymous]   // ESP32 không đăng nhập
+    [AllowAnonymous]
     public class AttendanceApiController : ControllerBase
     {
         private readonly IDiemDanhService _diemDanhService;
@@ -19,7 +18,7 @@ namespace WebDiemDanhRFID.Controllers
             _diemDanhService = diemDanhService;
         }
 
-        // POST /api/attendance   body: { "uid": "...", "deviceId": "..." }
+        // POST /api/attendance
         [HttpPost]
         public async Task<ActionResult<AttendanceResponse>> Post([FromBody] AttendanceRequest request)
         {

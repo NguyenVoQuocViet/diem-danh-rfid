@@ -9,7 +9,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Đăng nhập / đăng xuất / đổi mật khẩu (cookie authentication).
+    // Đăng nhập, đăng xuất, đổi mật khẩu
     public class TaiKhoanController : Controller
     {
         public const string ChinhSachGioiHanDangNhap = "dang-nhap";
@@ -54,7 +54,7 @@ namespace WebDiemDanhRFID.Controllers
                 return View(dto);
             }
 
-            // Mật khẩu vẫn là mặc định (= tên đăng nhập) → bắt đổi trước khi dùng hệ thống
+            // Kiểm tra mật khẩu mặc định
             var phaiDoi = TaiKhoanService.LaMatKhauMacDinh(nd, dto.MatKhau);
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
                 _taiKhoan.TaoPrincipal(nd, phaiDoi),
@@ -89,8 +89,7 @@ namespace WebDiemDanhRFID.Controllers
                 return View(new DoiMatKhauDto());
             }
 
-            // Ghi lại cookie với "phiên bản" mới để phiên hiện tại không bị đăng xuất
-            // (principal mới không còn claim PhaiDoiMatKhau)
+            // Cập nhật cookie sau khi đổi mật khẩu
             var laLanDau = User.HasClaim(TaiKhoanService.ClaimPhaiDoiMatKhau, "1");
             var nd = await _taiKhoan.LayTheoMaAsync(nguoi.MaND);
             if (nd != null)

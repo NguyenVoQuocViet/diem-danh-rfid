@@ -21,7 +21,7 @@ namespace WebDiemDanhRFID.Data
         public DbSet<DiemDanh> DiemDanhs => Set<DiemDanh>();
         public DbSet<Log> Logs => Set<Log>();
 
-        // Kết quả stored procedure (keyless entity, không phải bảng) — xem sql/stored-procedures.sql
+        // Kết quả stored procedure
         public DbSet<ChuyenCanLopHocPhan> ChuyenCanLopHocPhans => Set<ChuyenCanLopHocPhan>();
         public DbSet<LichSuDiemDanh> LichSuDiemDanhs => Set<LichSuDiemDanh>();
         public DbSet<ThongKeLopHocPhan> ThongKeLopHocPhans => Set<ThongKeLopHocPhan>();
@@ -33,8 +33,7 @@ namespace WebDiemDanhRFID.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // HasNoKey: không có khóa chính; ToView(null): không gắn với bảng/view nào,
-            // chỉ dùng để nhận dữ liệu từ FromSql("EXEC ...").
+            // Keyless entity cho stored procedure
             modelBuilder.Entity<ChuyenCanLopHocPhan>().HasNoKey().ToView(null);
             modelBuilder.Entity<LichSuDiemDanh>().HasNoKey().ToView(null);
             modelBuilder.Entity<ThongKeLopHocPhan>().HasNoKey().ToView(null);

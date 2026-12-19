@@ -8,7 +8,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // CRUD lịch học: thứ / tiết / phòng (scaffolding + tùy biến). Chỉ Quản lý.
+    // Quản lý lịch học
     [Authorize(Roles = "QuanLy")]
     public class LichHocsController : Controller
     {
@@ -95,7 +95,7 @@ namespace WebDiemDanhRFID.Controllers
             lichHoc.Phong = string.IsNullOrWhiteSpace(lichHoc.Phong) ? null : lichHoc.Phong.Trim().ToUpperInvariant();
             await KiemTra(lichHoc);
 
-            // Đổi phòng khi đang mở điểm danh sẽ làm thiết bị không còn khớp phòng
+            // Không cho sửa khi đang mở điểm danh
             if (await _context.BuoiHocs.AnyAsync(b => b.MaLich == id && b.TrangThai == TrangThaiBuoiHoc.DangMo))
                 ModelState.AddModelError("", "Lịch này đang có buổi mở điểm danh. Hãy đóng điểm danh trước khi sửa.");
 
@@ -164,7 +164,7 @@ namespace WebDiemDanhRFID.Controllers
                                                    && x.Thu == l.Thu && x.TietBatDau == l.TietBatDau))
                 ModelState.AddModelError("", "Lớp học phần này đã có lịch cùng thứ và cùng tiết bắt đầu.");
 
-            // Hai lớp cùng phòng, cùng thứ, tiết chồng nhau → thiết bị phòng đó không phân biệt được
+            // Kiểm tra trùng lịch cùng phòng
             if (l.Phong != null)
             {
                 var trung = await _context.LichHocs.AsNoTracking()

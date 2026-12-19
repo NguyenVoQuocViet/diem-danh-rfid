@@ -17,7 +17,7 @@ namespace WebDiemDanhRFID.Controllers
             _xuatBaoCao = xuatBaoCao;
         }
 
-        // GET /ThongKe — danh sách lớp + biểu đồ % chuyên cần từng lớp
+        // Tổng quan chuyên cần các lớp
         public async Task<IActionResult> Index()
         {
             var danhSach = await _thongKe.LayThongKeCacLopAsync(User.LayNguoiThucHien());
@@ -63,7 +63,7 @@ namespace WebDiemDanhRFID.Controllers
             return File(file, "application/pdf", tenFile);
         }
 
-        // Lớp không tồn tại, hoặc giảng viên mở lớp không phải của mình
+        // Kiểm tra quyền truy cập lớp
         private IActionResult KhongTimThayLop()
         {
             TempData["Loi"] = "Không tìm thấy lớp học phần, hoặc bạn không phụ trách lớp này.";

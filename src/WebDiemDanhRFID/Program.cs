@@ -18,12 +18,10 @@ namespace WebDiemDanhRFID
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            // Bộ lọc toàn cục: còn mật khẩu mặc định → chỉ được vào trang đổi mật khẩu
+            // Bắt đổi mật khẩu mặc định trước khi dùng
             builder.Services.AddControllersWithViews(o => o.Filters.Add<BatDoiMatKhauFilter>());
 
-            // Chuỗi kết nối: dev đặt trong appsettings.Development.json,
-            // prod (Azure) đặt qua App Service → Connection strings (tên DiemDanhConnection).
+            // Kết nối database
             var connectionString = builder.Configuration.GetConnectionString("DiemDanhConnection");
             if (string.IsNullOrWhiteSpace(connectionString))
                 throw new InvalidOperationException("Chưa cấu hình chuỗi kết nối 'DiemDanhConnection'.");
@@ -31,19 +29,19 @@ namespace WebDiemDanhRFID
                 options.UseSqlServer(connectionString, sql =>
                     sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null)));
 
-            // Nghiệp vụ
+            // Đăng ký service
             builder.Services.AddScoped<IDiemDanhService, DiemDanhService>();
             builder.Services.AddSingleton<ITheLaGanDay, TheLaGanDay>();
             builder.Services.AddScoped<ITaiKhoanService, TaiKhoanService>();
             builder.Services.AddScoped<IThongKeService, ThongKeService>();
             builder.Services.AddScoped<IXuatBaoCaoService, XuatBaoCaoService>();
 
-            // Nhật ký hệ thống: bảng Logs (bước 10)
+            // Nhật ký hệ thống
             builder.Services.AddScoped<INhatKyService, NhatKyService>();
 
-            // QuestPDF (xuất PDF) miễn phí với giấy phép Community cho dự án cá nhân / học tập
+            // Xuất PDF
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
-            // Băm mật khẩu: PasswordHasher của ASP.NET Core (PBKDF2, có salt)
+            // Băm mật khẩu
             builder.Services.AddScoped<IPasswordHasher<NguoiDung>, PasswordHasher<NguoiDung>>();
 
             // Realtime
@@ -61,7 +59,7 @@ namespace WebDiemDanhRFID
                     options.Cookie.SameSite = SameSiteMode.Lax;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
                     options.Cookie.Name = "DiemDanhRFID.Auth";
-                    // Mỗi request: tài khoản bị xóa / đổi mật khẩu / đổi vai trò → cookie cũ mất hiệu lực
+                    // Kiểm tra phiên đăng nhập còn hợp lệ
                     options.Events.OnValidatePrincipal = async ctx =>
                     {
                         var taiKhoan = ctx.HttpContext.RequestServices.GetRequiredService<ITaiKhoanService>();
@@ -73,15 +71,13 @@ namespace WebDiemDanhRFID
                     };
                 });
 
-            // Mặc định MỌI trang đều phải đăng nhập; trang công khai ghi rõ [AllowAnonymous].
-            // Phân quyền theo vai trò đặt bằng [Authorize(Roles = ...)] trên từng controller.
+            // Mặc định phải đăng nhập
             builder.Services.AddAuthorizationBuilder()
                 .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
-            builder.Services.AddMemoryCache();   // đếm lần sai mật khẩu (khóa tạm theo tài khoản)
+            builder.Services.AddMemoryCache();
 
-            // Chặn spam POST đăng nhập theo IP. Nới lỏng vì cả lớp có thể dùng chung một IP WiFi;
-            // chống dò mật khẩu chính là khóa tạm theo tài khoản (TaiKhoanService).
+            // Giới hạn số lần đăng nhập theo IP
             builder.Services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -98,21 +94,18 @@ namespace WebDiemDanhRFID
 
             var app = builder.Build();
 
-            // Tài khoản có MatKhauHash = 'PLACEHOLDER_HASH' → đặt mật khẩu mặc định (xem TaiKhoanService.MatKhauMacDinh)
-            // (băm bằng PasswordHasher). Người dùng bị bắt đổi ở lần đăng nhập đầu.
+            // Khởi tạo mật khẩu mặc định cho tài khoản mới
             using (var scope = app.Services.CreateScope())
             {
                 scope.ServiceProvider.GetRequiredService<ITaiKhoanService>().KhoiTaoMatKhauAsync().GetAwaiter().GetResult();
 
-                // Dọn log cũ hơn 1 năm mỗi khi web khởi động
+                // Dọn log cũ
                 scope.ServiceProvider.GetRequiredService<INhatKyService>().XoaLogCuAsync().GetAwaiter().GetResult();
             }
 
-            // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
@@ -123,7 +116,7 @@ namespace WebDiemDanhRFID
             app.UseAuthorization();
             app.UseRateLimiter();
 
-            app.MapStaticAssets().AllowAnonymous();   // CSS/JS cho trang đăng nhập
+            app.MapStaticAssets().AllowAnonymous();
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
@@ -131,7 +124,7 @@ namespace WebDiemDanhRFID
 
             app.MapHub<DiemDanhHub>("/hubs/diemdanh");
 
-            // Kiểm tra kết nối database: GET /health/db
+            // Health check
             app.MapGet("/health/db", async (AppDbContext db) =>
             {
                 try

@@ -4,8 +4,7 @@ using WebDiemDanhRFID.Services;
 
 namespace WebDiemDanhRFID.Controllers
 {
-    // Giảng viên: chọn buổi học từ lịch dạy, mở/đóng & cài giờ điểm danh.
-    // Nghiệp vụ + kiểm tra quyền nằm trong DiemDanhService; controller chỉ nhận request.
+    // Mở/đóng điểm danh, cài giờ buổi học
     [Authorize(Roles = "GiangVien,QuanLy")]
     public class BuoiHocController : Controller
     {
@@ -16,7 +15,7 @@ namespace WebDiemDanhRFID.Controllers
             _diemDanhService = diemDanhService;
         }
 
-        // GET /BuoiHoc?ngay=2026-12-15 — lịch dạy trong ngày (mặc định hôm nay)
+        // Lịch dạy trong ngày
         public async Task<IActionResult> Index(DateOnly? ngay)
         {
             var trang = await _diemDanhService.LayLichDayTheoNgayAsync(

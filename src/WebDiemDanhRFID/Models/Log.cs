@@ -15,8 +15,7 @@ namespace WebDiemDanhRFID.Models
         [Display(Name = "Thời gian")]
         public DateTime ThoiGian { get; set; }
 
-        // Quét thẻ: kết quả trả về ESP32 (co_mat, di_muon, ngoai_gio, ...)
-        // Điểm danh: mo | dong | cai_gio
+        // Loại hành động: co_mat, di_muon, mo, dong...
         [Required, StringLength(30)]
         [Display(Name = "Hành động")]
         public string HanhDong { get; set; } = "";
