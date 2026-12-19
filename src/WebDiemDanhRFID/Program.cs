@@ -28,7 +28,8 @@ namespace WebDiemDanhRFID
             if (string.IsNullOrWhiteSpace(connectionString))
                 throw new InvalidOperationException("Chưa cấu hình chuỗi kết nối 'DiemDanhConnection'.");
             builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlServer(connectionString));
+                options.UseSqlServer(connectionString, sql =>
+                    sql.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(10), errorNumbersToAdd: null)));
 
             // Nghiệp vụ
             builder.Services.AddScoped<IDiemDanhService, DiemDanhService>();
@@ -136,53 +137,13 @@ namespace WebDiemDanhRFID
                 try
                 {
                     var ok = await db.Database.CanConnectAsync();
-                    return ok
-                        ? Results.Ok(new { ketNoi = true, database = db.Database.GetDbConnection().Database })
-                        : Results.Problem("Không kết nối được database.");
+                    return ok ? Results.Ok(new { ketNoi = true, database = db.Database.GetDbConnection().Database }) : Results.Problem("Không kết nối được database.");
                 }
                 catch (Exception ex)
                 {
                     return Results.Problem(ex.Message);
                 }
             }).AllowAnonymous();
-
-            // Chỉ dev: đọc thử toàn bộ cột của 12 bảng để xác nhận model EF khớp database.
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapGet("/health/data", async (AppDbContext db) => Results.Ok(new
-                {
-                    Tiets = (await db.Tiets.AsNoTracking().ToListAsync()).Count,
-                    Lops = (await db.Lops.AsNoTracking().ToListAsync()).Count,
-                    SinhViens = (await db.SinhViens.AsNoTracking().ToListAsync()).Count,
-                    NguoiDungs = (await db.NguoiDungs.AsNoTracking().ToListAsync()).Count,
-                    ThietBis = (await db.ThietBis.AsNoTracking().ToListAsync()).Count,
-                    HocPhans = (await db.HocPhans.AsNoTracking().ToListAsync()).Count,
-                    LopHocPhans = (await db.LopHocPhans.AsNoTracking().ToListAsync()).Count,
-                    LichHocs = (await db.LichHocs.AsNoTracking().ToListAsync()).Count,
-                    DangKyHocPhans = (await db.DangKyHocPhans.AsNoTracking().ToListAsync()).Count,
-                    BuoiHocs = (await db.BuoiHocs.AsNoTracking().ToListAsync()).Count,
-                    DiemDanhs = (await db.DiemDanhs.AsNoTracking().ToListAsync()).Count,
-                    Logs = (await db.Logs.AsNoTracking().ToListAsync()).Count,
-                    LichMau = await db.LichHocs.AsNoTracking()
-                        .OrderBy(l => l.MaLich)
-                        .Select(l => new
-                        {
-                            l.MaLich,
-                            l.MaLHP,
-                            TenHP = l.LopHocPhan.HocPhan.TenHP,
-                            GiangVien = l.LopHocPhan.GiangVien != null ? l.LopHocPhan.GiangVien.HoTen : null,
-                            l.Thu,
-                            GioBatDau = l.TietBatDauNav.GioBatDau,
-                            GioKetThuc = l.TietKetThucNav.GioKetThuc,
-                            l.Phong,
-                            SoSVDangKy = l.LopHocPhan.DangKyHocPhans.Count
-                        })
-                        .Take(3).ToListAsync(),
-                    BuoiMau = await db.BuoiHocs.AsNoTracking()
-                        .Select(b => new { b.MaBuoiHoc, b.Ngay, b.TrangThai, b.MocDiMuonPhut, b.LichHoc.Phong })
-                        .ToListAsync()
-                })).AllowAnonymous();
-            }
 
             app.Run();
         }
