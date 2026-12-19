@@ -1,6 +1,6 @@
 namespace WebDiemDanhRFID.Models
 {
-    // Giá trị số khớp đúng với cột int trong database (mục 4 CLAUDE.md).
+    // Giá trị số khớp với cột int trong database
     public enum VaiTro
     {
         SinhVien = 0,

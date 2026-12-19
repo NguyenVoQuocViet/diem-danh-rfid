@@ -3,9 +3,7 @@ using WebDiemDanhRFID.Models;
 
 namespace WebDiemDanhRFID.Data
 {
-    // Map vào database DiemDanhRFID_DB ĐÃ TỒN TẠI (tạo bằng DiemDanhRFID.sql).
-    // KHÔNG dùng migration để tạo/ghi đè bảng.
-    // Khóa chính, khóa ngoại, unique index khai báo bằng annotation trong Models.
+    // Map vào database đã tạo bằng DiemDanhRFID.sql, không dùng migration
     public class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }

@@ -11,9 +11,7 @@ using WebDiemDanhRFID.Models;
 
 namespace WebDiemDanhRFID.Services
 {
-    // Đăng nhập và quản lý tài khoản.
-    // Mật khẩu được băm bằng PasswordHasher của ASP.NET Core (PBKDF2 + salt ngẫu nhiên).
-    // Database chỉ lưu chuỗi băm, KHÔNG bao giờ lưu mật khẩu thật.
+    // Đăng nhập và quản lý tài khoản, mật khẩu băm bằng PBKDF2
     public class TaiKhoanService : ITaiKhoanService
     {
         // Tên các claim tự đặt (lưu trong cookie)

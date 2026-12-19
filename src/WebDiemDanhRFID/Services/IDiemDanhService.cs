@@ -6,7 +6,7 @@ namespace WebDiemDanhRFID.Services
     {
         // ESP32
 
-        // Xử lý một lần chạm thẻ gửi lên từ ESP32 (quy tắc mục 6 CLAUDE.md).
+        // Xử lý một lần chạm thẻ gửi lên từ ESP32
         Task<AttendanceResponse> XuLyChamTheAsync(string uid, string deviceId);
 
         // Theo dõi realtime

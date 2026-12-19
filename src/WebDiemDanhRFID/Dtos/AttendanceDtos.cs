@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace WebDiemDanhRFID.Dtos
 {
-    // Hợp đồng API với ESP32 (mục 5 CLAUDE.md) — KHÔNG đổi tên trường.
+    // DTO nhận dữ liệu từ ESP32
     public class AttendanceRequest
     {
         [Required, StringLength(32)]

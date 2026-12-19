@@ -1,7 +1,6 @@
 namespace WebDiemDanhRFID.Services
 {
-    // Các hàm tiện ích về ngày giờ Việt Nam (UTC+7).
-    // Lý do: máy chủ Azure chạy giờ UTC, nên KHÔNG dùng DateTime.Now trực tiếp.
+    // Lấy giờ Việt Nam (UTC+7), dùng thay DateTime.Now vì server chạy UTC
     public static class GioVietNam
     {
         private static readonly TimeZoneInfo MuiGioVietNam = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");

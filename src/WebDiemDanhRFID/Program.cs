@@ -48,7 +48,7 @@ namespace WebDiemDanhRFID
             // Realtime
             builder.Services.AddSignalR();
 
-            // Đăng nhập bằng cookie; vai trò lấy từ NguoiDungs.VaiTro (mục 7)
+            // Đăng nhập bằng cookie, vai trò lấy từ NguoiDungs.VaiTro
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {

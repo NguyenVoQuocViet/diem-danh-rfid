@@ -11,10 +11,7 @@ namespace WebDiemDanhRFID.Services
     // Nghiệp vụ điểm danh: nhận chạm thẻ từ ESP32, mở/đóng điểm danh, cài giờ.
     public class DiemDanhService : IDiemDanhService
     {
-        public const int MocDiMuonToiDa = 120;   // phút
-
-        // Chống gian lận: chỉ nhận chạm thẻ trong khung giờ của buổi học.
-        // Cho chạm sớm tối đa SoPhutChamSom phút trước giờ mở điểm danh; hết tiết cuối thì không nhận nữa.
+        public const int MocDiMuonToiDa = 120;
         public const int SoPhutChamSom = 15;
 
         private readonly AppDbContext _db;
@@ -30,7 +27,7 @@ namespace WebDiemDanhRFID.Services
             _logger = logger;
         }
 
-        // Phân quyền (mục 7): GV chỉ thấy lớp có MaGV = mình, QL thấy tất cả
+        // GV chỉ thấy lớp có MaGV = mình, QL thấy tất cả
 
         private IQueryable<BuoiHoc> BuoiCuaNguoi(NguoiThucHien nguoi)
         {
@@ -75,11 +72,10 @@ namespace WebDiemDanhRFID.Services
             return ketQua;
         }
 
-        // Các bước kiểm tra theo quy tắc mục 6 + chống gian lận, rồi lưu điểm danh
         private async Task<AttendanceResponse> KiemTraVaDiemDanhAsync(string uid, string deviceId, DateTime now, Log log)
         {
 
-            // Thiết bị → phòng. Cập nhật lần kết nối cuối.
+            // Thiết bị
             var thietBi = await _db.ThietBis.FirstOrDefaultAsync(t => t.MaTB == deviceId);
             if (thietBi == null)
             {
@@ -95,11 +91,11 @@ namespace WebDiemDanhRFID.Services
                 return TaoKetQua(KetQuaDiemDanh.TheLa, "", "Thiết bị đang bị tắt hoặc chưa gán phòng");
             }
 
-            // UID thẻ → sinh viên
+            // UID thẻ
             var sinhVien = await _db.SinhViens.FirstOrDefaultAsync(s => s.UidThe == uid);
             if (sinhVien == null)
             {
-                _theLa.GhiNhan(uid, thietBi.MaTB, thietBi.Phong, now);   // lưu lại để quản lý gán thẻ
+                _theLa.GhiNhan(uid, thietBi.MaTB, thietBi.Phong, now);
                 return TaoKetQua(KetQuaDiemDanh.TheLa, "", "Thẻ chưa được đăng ký");
             }
             log.MSSV = sinhVien.MSSV;
@@ -119,7 +115,6 @@ namespace WebDiemDanhRFID.Services
             log.MaBuoiHoc = buoi.MaBuoiHoc;
 
             // Chống gian lận: chặn chạm ngoài khung giờ của buổi học
-            // (vd buổi quên đóng từ hôm trước, hoặc chạm sau khi đã hết tiết)
             string? loiKhungGio = KiemTraKhungGio(buoi, now);
             if (loiKhungGio != null)
             {
@@ -334,7 +329,7 @@ namespace WebDiemDanhRFID.Services
                 })
                 .ToListAsync();
 
-            // Gắn thông tin buổi học (nếu đã tạo) vào từng lịch
+            // Gắn thông tin buổi học vào từng lịch
             foreach (var lich in lichTrongNgay)
             {
                 var buoi = await _db.BuoiHocs
@@ -354,7 +349,7 @@ namespace WebDiemDanhRFID.Services
                 lich.Vang = buoi.DiemDanhs.Count(d => d.TrangThai == TrangThaiDiemDanh.Vang);
             }
 
-            // Tất cả lịch của người này (cho ô chọn "tạo buổi học bù")
+            // Tất cả lịch của 1 giảng viên
             var tatCaLich = await LichCuaNguoi(nguoi)
                 .OrderBy(l => l.MaLHP)
                 .ThenBy(l => l.Thu)
@@ -440,7 +435,7 @@ namespace WebDiemDanhRFID.Services
                 return KetQuaThaoTac.Loi("Buổi học đã đóng điểm danh, không thể mở lại.");
             }
 
-            // Chặn hai buổi đang mở cùng lúc trên cùng một phòng (mục 7)
+            // Chặn hai buổi đang mở cùng lúc trên cùng một phòng
             var buoiTrung = await _db.BuoiHocs
                 .Include(b => b.LichHoc)
                 .FirstOrDefaultAsync(b => b.TrangThai == TrangThaiBuoiHoc.DangMo && b.LichHoc.Phong == lich.Phong);

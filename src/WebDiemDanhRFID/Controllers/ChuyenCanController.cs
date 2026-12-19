@@ -18,7 +18,7 @@ namespace WebDiemDanhRFID.Controllers
         // GET /ChuyenCan?maLHP=INS360-04
         public async Task<IActionResult> Index(string? maLHP)
         {
-            // MSSV lấy từ cookie đăng nhập, KHÔNG lấy từ URL → sinh viên không xem được của người khác
+            // MSSV lấy từ cookie đăng nhập, không lấy từ URL
             string? mssv = User.FindFirst(TaiKhoanService.ClaimMSSV)?.Value;
             if (mssv == null)
             {
