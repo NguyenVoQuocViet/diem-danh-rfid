@@ -17,7 +17,7 @@
 //  CẤU HÌNH
 #include "secrets.h"
 
-const char BACKEND_URL[] PROGMEM = "https://ntu-attendrfid-g3bgg5h8fyath9ba.eastasia-01.azurewebsites.net/api/attendance";
+const char BACKEND_URL[] PROGMEM = "https://www.attendntu.click/api/attendance";
 const char* DEVICE_ID = "ESP_G3103";
 
 // ---- Chân RC522 (SPI) ----

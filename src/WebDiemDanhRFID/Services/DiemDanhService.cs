@@ -545,37 +545,40 @@ namespace WebDiemDanhRFID.Services
                 return KetQuaThaoTac.Loi("Buổi học không ở trạng thái đang mở điểm danh.");
             }
 
-            // Transaction: đóng buổi và ghi vắng phải cùng thành công (hoặc cùng thất bại)
-            using var transaction = await _db.Database.BeginTransactionAsync();
+            var strategy = _db.Database.CreateExecutionStrategy();
+            List<string> mssvVang = new();
 
-            buoi.TrangThai = TrangThaiBuoiHoc.DaDong;
-            buoi.NgayDong = GioVietNam.BayGio();
-
-            // MSSV đã có bản ghi điểm danh trong buổi này
-            List<string> mssvDaCo = await _db.DiemDanhs
-                .Where(d => d.MaBuoiHoc == maBuoiHoc)
-                .Select(d => d.MSSV)
-                .ToListAsync();
-
-            // MSSV đã đăng ký lớp học phần nhưng chưa có bản ghi → vắng
-            List<string> mssvVang = await _db.DangKyHocPhans
-                .Where(dk => dk.MaLHP == buoi.LichHoc.MaLHP && !mssvDaCo.Contains(dk.MSSV))
-                .Select(dk => dk.MSSV)
-                .ToListAsync();
-
-            foreach (string mssv in mssvVang)
+            await strategy.ExecuteAsync(async () =>
             {
-                var vang = new DiemDanh();
-                vang.MaBuoiHoc = maBuoiHoc;
-                vang.MSSV = mssv;
-                vang.ThoiGianCham = null;
-                vang.TrangThai = TrangThaiDiemDanh.Vang;
-                vang.MaTB = null;
-                _db.DiemDanhs.Add(vang);
-            }
+                using var transaction = await _db.Database.BeginTransactionAsync();
 
-            await _db.SaveChangesAsync();
-            await transaction.CommitAsync();
+                buoi.TrangThai = TrangThaiBuoiHoc.DaDong;
+                buoi.NgayDong = GioVietNam.BayGio();
+
+                List<string> mssvDaCo = await _db.DiemDanhs
+                    .Where(d => d.MaBuoiHoc == maBuoiHoc)
+                    .Select(d => d.MSSV)
+                    .ToListAsync();
+
+                mssvVang = await _db.DangKyHocPhans
+                    .Where(dk => dk.MaLHP == buoi.LichHoc.MaLHP && !mssvDaCo.Contains(dk.MSSV))
+                    .Select(dk => dk.MSSV)
+                    .ToListAsync();
+
+                foreach (string mssv in mssvVang)
+                {
+                    var vang = new DiemDanh();
+                    vang.MaBuoiHoc = maBuoiHoc;
+                    vang.MSSV = mssv;
+                    vang.ThoiGianCham = null;
+                    vang.TrangThai = TrangThaiDiemDanh.Vang;
+                    vang.MaTB = null;
+                    _db.DiemDanhs.Add(vang);
+                }
+
+                await _db.SaveChangesAsync();
+                await transaction.CommitAsync();
+            });
 
             await GuiSignalRAsync(maBuoiHoc, DiemDanhHub.SuKienDaDong, new { maBuoiHoc });
 
