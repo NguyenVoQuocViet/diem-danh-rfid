@@ -1,7 +1,6 @@
 
 /*
  * HỆ THỐNG ĐIỂM DANH RFID - ESP32 + PN532 (SPI) + OLED SSD1306 + Buzzer
- * Dual-core: Core 1 đọc thẻ + beep ngay, Core 0 gửi HTTP + hiển thị OLED.
  */
 
 #include <WiFi.h>
@@ -20,7 +19,7 @@
 const char BACKEND_URL[] PROGMEM = "https://www.attendntu.click/api/attendance";
 const char* DEVICE_ID = "ESP_G3104";
 
-// ---- Chân PN532 (software SPI) ----
+// Chân PN532 (software SPI)
 #define PN532_SCK 14
 #define PN532_MISO 12
 #define PN532_MOSI 13
@@ -28,7 +27,7 @@ const char* DEVICE_ID = "ESP_G3104";
 
 Adafruit_PN532 nfc(PN532_SCK, PN532_MISO, PN532_MOSI, PN532_SS);
 
-// ---- OLED ----
+// OLED
 #define I2C_SDA 21
 #define I2C_SCL 22
 #define OLED_W 128
@@ -37,22 +36,21 @@ Adafruit_PN532 nfc(PN532_SCK, PN532_MISO, PN532_MOSI, PN532_SS);
 
 Adafruit_SSD1306 display(OLED_W, OLED_H, &Wire, -1);
 
-// ---- Buzzer ----
+// Buzzer
 #define BUZZER 17
 
-// ---- Chống đọc thẻ lặp ----
+// Chống đọc lặp
 String lastUid = "";
 unsigned long lastRead = 0;
 
-// ---- Dual-core: hàng đợi UID ----
+// Hàng đợi UID dual-core
 struct DiemDanhRequest {
   char uid[20];
 };
 
 QueueHandle_t uidQueue;
 
-//  SETUP
-// Khởi tạo Serial, OLED, PN532, kết nối WiFi và tạo task gửi HTTP trên Core 0.
+// Khởi tạo thiết bị, WiFi và task HTTP
 void setup() {
   Serial.begin(115200);
 
@@ -61,7 +59,6 @@ void setup() {
 
   uidQueue = xQueueCreate(5, sizeof(DiemDanhRequest));
 
-  // Khởi tạo OLED
   Wire.begin(I2C_SDA, I2C_SCL);
   Wire.setClock(100000);
 
@@ -69,14 +66,12 @@ void setup() {
     Serial.println("Khong tim thay OLED");
   }
 
-  // Hiển thị thông tin nhận diện thiết bị
   Serial.println("Thiet bi : " + String(DEVICE_ID));
   Serial.println("MAC      : " + WiFi.macAddress());
 
   showBootInfo();
   delay(800);
 
-  // Khởi tạo PN532 và kiểm tra kết nối
   nfc.begin();
   uint32_t ver = nfc.getFirmwareVersion();
 
@@ -89,7 +84,6 @@ void setup() {
   nfc.SAMConfig();
   Serial.println("PN532 san sang");
 
-  // Kết nối WiFi
   showSmallMessage("Ket noi WiFi...", DEVICE_ID);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
 
@@ -107,7 +101,6 @@ void setup() {
     showMessage("WiFi loi", DEVICE_ID);
   }
 
-  // Tạo task gửi HTTP + hiển thị OLED trên Core 0 (Core 1 chạy loop đọc thẻ)
   xTaskCreatePinnedToCore(
     httpTask,
     "httpTask",
@@ -119,18 +112,15 @@ void setup() {
   );
 }
 
-//  LOOP (Core 1) — chỉ đọc thẻ, beep ngay, đẩy UID vào hàng đợi
-// KHÔNG ghi OLED từ Core 1 vì Wire (I2C) không thread-safe.
+// Core 1: đọc thẻ, beep, đẩy UID vào queue (không ghi OLED vì I2C không thread-safe)
 void loop() {
   uint8_t uid[7];
   uint8_t uidLength;
 
-  // Chờ thẻ RFID trong tối đa 500ms
   if (!nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A, uid, &uidLength, 500)) {
     return;
   }
 
-  // Chuyển UID sang chuỗi HEX
   String uidStr = "";
   for (uint8_t i = 0; i < uidLength; i++) {
     if (uid[i] < 0x10) uidStr += "0";
@@ -138,7 +128,6 @@ void loop() {
   }
   uidStr.toUpperCase();
 
-  // Chống đọc lặp cùng một thẻ trong vòng 3 giây
   if (uidStr == lastUid && millis() - lastRead < 3000) {
     delay(200);
     return;
@@ -149,10 +138,8 @@ void loop() {
 
   Serial.println("UID: " + uidStr);
 
-  // Beep xác nhận ngay lập tức (buzzer không dùng I2C nên an toàn)
   beep(1, 80, 0);
 
-  // Đẩy UID vào hàng đợi cho Core 0 gửi HTTP
   DiemDanhRequest req;
   uidStr.toCharArray(req.uid, sizeof(req.uid));
 
@@ -163,8 +150,7 @@ void loop() {
   delay(100);
 }
 
-//  HTTP TASK (Core 0) — lấy UID từ hàng đợi, hiển thị OLED + gửi request lên server
-// Chỉ Core 0 ghi OLED để tránh xung đột I2C.
+// Core 0: nhận UID từ queue, gửi HTTP và hiển thị OLED
 void httpTask(void* param) {
   DiemDanhRequest req;
 
@@ -176,7 +162,7 @@ void httpTask(void* param) {
   }
 }
 
-// Chuyển chuỗi tiếng Việt có dấu thành không dấu (OLED không hiển thị được Unicode).
+// Bỏ dấu tiếng Việt cho OLED
 String boDauTiengViet(String s) {
   const char* dau[] = {
     "á", "à", "ả", "ã", "ạ", "ă", "ắ", "ằ", "ẳ", "ẵ", "ặ",
@@ -223,18 +209,15 @@ String boDauTiengViet(String s) {
   return s;
 }
 
-//  GỬI ĐIỂM DANH (chạy trên Core 0)
-// Gửi UID lên backend qua HTTPS, nhận kết quả và hiển thị lên OLED.
+// Gửi UID lên backend, hiển thị kết quả lên OLED
 void guiDiemDanh(const String& uid) {
 
-  // Kiểm tra trạng thái WiFi trước khi gửi dữ liệu
   if (WiFi.status() != WL_CONNECTED) {
     showMessage("Mat WiFi", DEVICE_ID);
     beep(3, 120, 120);
     return;
   }
 
-  // Khởi tạo kết nối HTTP hoặc HTTPS
   WiFiClientSecure clientHttps;
   clientHttps.setInsecure();
 
@@ -251,7 +234,6 @@ void guiDiemDanh(const String& uid) {
 
   http.addHeader("Content-Type", "application/json");
 
-  // Tạo dữ liệu JSON gồm UID và mã thiết bị
   JsonDocument body;
   body["uid"] = uid;
   body["deviceId"] = DEVICE_ID;
@@ -259,12 +241,10 @@ void guiDiemDanh(const String& uid) {
   String payload;
   serializeJson(body, payload);
 
-  // Gửi yêu cầu POST đến backend
   int code = http.POST(payload);
 
   if (code == 200) {
 
-    // Đọc và phân tích dữ liệu JSON trả về
     JsonDocument res;
     deserializeJson(res, http.getString());
 
@@ -275,7 +255,6 @@ void guiDiemDanh(const String& uid) {
     thongBao = boDauTiengViet(thongBao);
     Serial.println("Ket qua: " + ketQua);
 
-    // Xử lý kết quả điểm danh
     if (ketQua == "co_mat") {
       showMessage("Co mat", ten);
       beep(1, 90, 0);
@@ -305,12 +284,10 @@ void guiDiemDanh(const String& uid) {
       beep(3, 120, 120);
     }
 
-    // Chờ hiển thị kết quả rồi quay về màn hình sẵn sàng
     delay(800);
 
   } else {
 
-    // Xử lý khi backend trả về lỗi HTTP
     Serial.println("Loi HTTP: " + String(code));
     showMessage("Loi ket noi", String(code));
     beep(3, 120, 120);
@@ -318,15 +295,11 @@ void guiDiemDanh(const String& uid) {
     delay(800);
   }
 
-  // Giải phóng kết nối HTTP
   http.end();
-
-  // Quay về màn hình sẵn sàng
   showMessage("San sang", DEVICE_ID);
 }
 
-//  BUZZER
-// Phát âm thanh thông báo với số lần, thời gian kêu và thời gian nghỉ tùy chỉnh.
+// Phát buzzer thông báo
 void beep(int count, int onMs, int offMs) {
   for (int i = 0; i < count; i++) {
     tone(BUZZER, 3000);
@@ -340,8 +313,7 @@ void beep(int count, int onMs, int offMs) {
   }
 }
 
-//  MÀN HÌNH KHỞI ĐỘNG
-// Hiển thị tên hệ thống, mã thiết bị và địa chỉ MAC khi ESP32 khởi động.
+// Màn hình khởi động
 void showBootInfo() {
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
@@ -366,21 +338,17 @@ void showBootInfo() {
   display.display();
 }
 
-//  HIỂN THỊ THÔNG BÁO
-// Hiển thị thông báo chính (căn giữa, tự xuống dòng) và thông tin phụ.
-
+// Hiển thị thông báo chính + dòng phụ
 void showMessage(const String& line1, const String& line2) {
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
   display.setTextWrap(false);
 
-  // Tiêu đề
   display.setTextSize(1);
   display.setCursor(0, 0);
   display.println("DIEM DANH RFID");
   display.drawFastHLine(0, 11, OLED_W, SSD1306_WHITE);
 
-  // Thông báo chính
   display.setTextSize(2);
 
   int16_t x, y;
@@ -391,7 +359,6 @@ void showMessage(const String& line1, const String& line2) {
     display.setCursor((OLED_W - w) / 2, 25);
     display.print(line1);
   } else {
-    // Chia thông báo thành 2 dòng tại khoảng trắng gần giữa
     int pos = line1.lastIndexOf(' ', line1.length() / 2);
     if (pos < 0) pos = line1.length() / 2;
 
@@ -407,7 +374,6 @@ void showMessage(const String& line1, const String& line2) {
     display.print(dong2);
   }
 
-  // Thông tin phụ
   display.setTextSize(1);
   display.setCursor(0, 53);
   display.print(line2.substring(0, 21));
@@ -415,24 +381,20 @@ void showMessage(const String& line1, const String& line2) {
   display.display();
 }
 
-//  HIỂN THỊ THÔNG BÁO NHỎ
+// Hiển thị thông báo nhỏ
 void showSmallMessage(const String& line1, const String& line2) {
   display.clearDisplay();
   display.setTextColor(SSD1306_WHITE);
 
-  // Tiêu đề hệ thống
   display.setTextSize(1);
   display.setCursor(0, 0);
   display.println("DIEM DANH RFID");
-
   display.drawFastHLine(0, 11, OLED_W, SSD1306_WHITE);
 
-  // Hiển thị thông báo kết nối với cỡ chữ nhỏ
   display.setTextSize(1);
   display.setCursor(0, 25);
   display.println(line1);
 
-  // Hiển thị mã thiết bị
   display.setCursor(0, 42);
   display.println(line2);
 
